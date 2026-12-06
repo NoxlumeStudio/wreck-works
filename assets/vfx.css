@@ -1,0 +1,468 @@
+/* インチキ解体業者 / WRECK WORKS — Visual Polish & Game Feel Layer
+ * Completely bypassed when html[data-vfx="off"] so disabling effects
+ * returns 100% identical visuals and behavior to the base game.
+ */
+
+/* --- Tactile Button & Title Micro-Feedback --- */
+html:not([data-vfx="off"]) .title-action {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease, background-color 0.14s ease;
+}
+
+html:not([data-vfx="off"]) .title-action:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.018);
+  filter: brightness(1.05);
+}
+
+html:not([data-vfx="off"]) .title-action:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+html:not([data-vfx="off"]) .button,
+html:not([data-vfx="off"]) .tool,
+html:not([data-vfx="off"]) .dock button {
+  transition: transform 0.11s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.15s ease;
+}
+
+html:not([data-vfx="off"]) .button:active:not(:disabled),
+html:not([data-vfx="off"]) .tool:active:not(:disabled),
+html:not([data-vfx="off"]) .dock button:active:not(:disabled) {
+  transform: scale(0.965);
+}
+
+html:not([data-vfx="off"]) .tool[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #ffc178, 0 0 12px #f7b35f44;
+}
+
+/* --- Title Ambient Dust Canvas --- */
+.title-vfx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+html[data-vfx="off"] .title-vfx-canvas,
+html[data-vfx="reduced"] .title-vfx-canvas {
+  display: none;
+}
+
+/* --- Construction Hazard / Blueprint Screen Wipe Transition --- */
+.vfx-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      #f7b35f28 0 18px,
+      #14232c28 18px 36px
+    ),
+    linear-gradient(135deg, #162832f2, #1b313de6);
+  border-block: 4px solid #f7b35f;
+  transform: translateX(-104%);
+}
+
+html[data-vfx="full"] .vfx-wipe.vfx-wipe-active {
+  animation: vfx-wipe-sweep 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes vfx-wipe-sweep {
+  0% {
+    opacity: 0.96;
+    transform: translateX(-102%);
+  }
+  42% {
+    opacity: 0.98;
+    transform: translateX(0%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(102%);
+  }
+}
+
+/* --- HUD Rate Surge, Goal Breakthrough & Budget Feedback --- */
+html:not([data-vfx="off"]) .chip[data-goal-met="true"] {
+  border-color: #7bd6a8;
+  box-shadow: 0 0 12px #58b88844;
+}
+
+html:not([data-vfx="off"]) .chip[data-goal-met="true"] strong {
+  color: #a9f5cd;
+}
+
+html:not([data-vfx="off"]) .vfx-goal-pop {
+  animation: vfx-goal-pop 0.46s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+html:not([data-vfx="off"]) .vfx-rate-surge {
+  animation: vfx-rate-surge 0.36s ease-out;
+}
+
+html:not([data-vfx="off"]) .vfx-budget-spend {
+  animation: vfx-budget-spend 0.28s ease-out;
+}
+
+html:not([data-vfx="off"]) .vfx-budget-refund {
+  animation: vfx-budget-refund 0.32s ease-out;
+}
+
+@keyframes vfx-goal-pop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.13); filter: brightness(1.22); }
+  100% { transform: scale(1); filter: none; }
+}
+
+@keyframes vfx-rate-surge {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 #ffcb7d88; }
+  45% { transform: scale(1.06); box-shadow: 0 0 16px 2px #ffcb7d66; }
+  100% { transform: scale(1); box-shadow: none; }
+}
+
+@keyframes vfx-budget-spend {
+  0% { color: #ffbf7a; transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+@keyframes vfx-budget-refund {
+  0% { color: #8ff0be; transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* --- Active Demolition Amber Beacon & Protected Alert --- */
+html[data-vfx="full"] .mode[data-state="running"] {
+  box-shadow: 0 0 0 1px #ffbe70aa, 0 0 10px #f7a64f66;
+  animation: vfx-beacon-pulse 1.15s ease-in-out infinite;
+}
+
+@keyframes vfx-beacon-pulse {
+  0%, 100% { filter: brightness(1); box-shadow: 0 0 0 1px #ffbe7099, 0 0 6px #f7a64f44; }
+  50% { filter: brightness(1.18); box-shadow: 0 0 0 2px #ffd394cc, 0 0 14px #f7a64f88; }
+}
+
+html:not([data-vfx="off"]) .asset[data-damaged="true"] {
+  animation: vfx-asset-alert 0.38s ease-in-out;
+}
+
+html:not([data-vfx="off"]) .vfx-alert-flash {
+  animation: vfx-alert-flash 0.45s ease-out;
+}
+
+@keyframes vfx-asset-alert {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  78% { transform: translateX(-2px); }
+}
+
+@keyframes vfx-alert-flash {
+  0% { color: #ff8e70; text-shadow: 0 0 10px #ff6e4a88; }
+  100% { text-shadow: none; }
+}
+
+/* --- Client Portrait Entrance & Reactions (existing webp art untouched) --- */
+html:not([data-vfx="off"]) .vfx-portrait-in {
+  animation: vfx-portrait-in 0.36s cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+
+html:not([data-vfx="off"]) .vfx-quote-in {
+  animation: vfx-quote-in 0.32s ease-out;
+}
+
+html:not([data-vfx="off"]) .vfx-portrait-shock {
+  animation: vfx-portrait-shock 0.42s ease-in-out;
+}
+
+@keyframes vfx-portrait-in {
+  0% { opacity: 0; transform: translateY(8px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes vfx-quote-in {
+  0% { opacity: 0; transform: translateX(6px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes vfx-portrait-shock {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-4px) rotate(-3deg); }
+  45% { transform: translateX(4px) rotate(3deg); }
+  70% { transform: translateX(-2px) rotate(-1.5deg); }
+}
+
+/* --- Result Panel: Hanko Stamp, Staggered Star Slam, Portrait Reactions, Shimmer --- */
+html:not([data-vfx="off"]) .result:not([hidden]) {
+  animation: vfx-result-in 0.28s cubic-bezier(0.22, 1.12, 0.36, 1);
+}
+
+html:not([data-vfx="off"]) .result.vfx-result-fail:not([hidden]) {
+  animation: vfx-result-fail 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+html:not([data-vfx="off"]) .result.vfx-result-perfect {
+  border-color: #d9973b;
+  box-shadow: 0 0 0 100vmax #1422287f, 0 0 28px #f7be6455;
+}
+
+@keyframes vfx-result-in {
+  0% { opacity: 0; transform: translate(-50%, -44%) scale(0.95); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes vfx-result-fail {
+  0% { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
+  35% { opacity: 1; transform: translate(calc(-50% - 6px), -50%); }
+  58% { transform: translate(calc(-50% + 5px), -50%); }
+  78% { transform: translate(calc(-50% - 3px), -50%); }
+  100% { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+/* Contractor rubber-stamp slam on existing result <h2> */
+html:not([data-vfx="off"]) .result h2.vfx-stamp-clear {
+  display: inline-block;
+  padding: 2px 10px 2px 0;
+  color: #21463a;
+  animation: vfx-stamp-slam 0.36s cubic-bezier(0.18, 1.28, 0.34, 1);
+}
+
+html:not([data-vfx="off"]) .result h2.vfx-stamp-fail {
+  display: inline-block;
+  color: #8f3520;
+  animation: vfx-stamp-slam 0.32s cubic-bezier(0.22, 1.12, 0.36, 1);
+}
+
+@keyframes vfx-stamp-slam {
+  0% { opacity: 0; transform: scale(1.42) rotate(-4deg); }
+  62% { opacity: 1; transform: scale(0.96) rotate(0.6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+/* Staggered Star Slots */
+.result .stars {
+  display: inline-flex;
+  gap: 3px;
+  font-size: 24px;
+  line-height: 1.1;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.result .star-slot {
+  display: inline-block;
+}
+
+.result .star-slot.earned {
+  color: #c25e14;
+}
+
+.result .star-slot.empty {
+  color: #b7a994;
+}
+
+html:not([data-vfx="off"]) .result .star-slot.earned {
+  opacity: 0;
+  animation: vfx-star-pop 0.42s cubic-bezier(0.18, 1.45, 0.34, 1) forwards;
+  animation-delay: calc(0.16s + var(--star-idx, 0) * 0.18s);
+}
+
+html[data-vfx="full"] .result.vfx-result-perfect .star-slot.earned {
+  text-shadow: 0 0 10px #f7b35faa;
+}
+
+@keyframes vfx-star-pop {
+  0% { opacity: 0; transform: scale(2.2) rotate(-18deg); }
+  65% { opacity: 1; transform: scale(0.92) rotate(5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+/* Result client portrait (uses existing client_*.webp) */
+.result-client-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  margin-top: 5px;
+}
+
+.result-client-photo {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e9e0d0;
+  border: 1px solid #d4c4aa;
+}
+
+.result-client-photo img {
+  position: absolute;
+  top: 0;
+  left: -12%;
+  width: 124%;
+  height: auto;
+}
+
+html:not([data-vfx="off"]) .result-client-photo[data-mood="excellent"] {
+  border-color: #d9973b;
+  box-shadow: 0 0 10px #f7b35f66;
+  animation: vfx-client-joy 0.55s cubic-bezier(0.22, 1.35, 0.36, 1) 0.18s both;
+}
+
+html:not([data-vfx="off"]) .result-client-photo[data-mood="pass"] {
+  animation: vfx-client-nod 0.44s ease-out 0.12s both;
+}
+
+html:not([data-vfx="off"]) .result-client-photo[data-mood="fail"] {
+  filter: saturate(0.8);
+  animation: vfx-portrait-shock 0.45s ease-in-out 0.1s both;
+}
+
+@keyframes vfx-client-joy {
+  0% { transform: translateY(6px) scale(0.9); }
+  45% { transform: translateY(-5px) scale(1.07); }
+  75% { transform: translateY(1px) scale(0.98); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes vfx-client-nod {
+  0% { transform: translateY(4px) scale(0.95); }
+  55% { transform: translateY(-2px) scale(1.03); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Precision-clear & Bonus shimmer on existing labels */
+html:not([data-vfx="off"]) .result .vfx-bonus-pass {
+  position: relative;
+  color: #215743;
+  font-weight: 750;
+}
+
+html[data-vfx="full"] .result .vfx-intact-shine {
+  color: #1f5c45;
+  background: linear-gradient(90deg, transparent 0%, #ffe8a877 50%, transparent 100%);
+  background-size: 220% 100%;
+  border-radius: 4px;
+  padding-inline: 3px;
+  animation: vfx-shimmer 1.8s ease-in-out 0.3s 2;
+}
+
+@keyframes vfx-shimmer {
+  0% { background-position: 140% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* 3-Star Subtle Gold Foil Celebration */
+.vfx-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vfx-confetti i {
+  position: absolute;
+  top: 22%;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: vfx-foil-fall 1.4s cubic-bezier(0.22, 0.72, 0.34, 1) forwards;
+}
+
+@keyframes vfx-foil-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.6);
+  }
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), 52vh) rotate(var(--rot, 240deg)) scale(0.85);
+  }
+}
+
+/* --- Story Banter: Gen-san vs Miki Contrast & Slow Still Drift --- */
+html[data-vfx="full"] #story-player[open] #story-still:not([hidden]) {
+  animation: vfx-ken-burns 22s ease-in-out infinite alternate;
+}
+
+@keyframes vfx-ken-burns {
+  0% { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.055) translate(-0.8%, -0.5%); }
+}
+
+html:not([data-vfx="off"]) #story-player .story-box[data-speaker-role="gen"] {
+  border-color: #f7b35f;
+}
+
+html:not([data-vfx="off"]) #story-player .story-box[data-speaker-role="miki"] {
+  border-color: #8ad6c0;
+}
+
+html:not([data-vfx="off"]) #story-player .story-box[data-speaker-role="miki"] #story-speaker {
+  color: #a6ead6;
+}
+
+html:not([data-vfx="off"]) .vfx-story-speaker-in {
+  animation: vfx-story-speaker-in 0.2s ease-out;
+}
+
+html:not([data-vfx="off"]) .vfx-story-line-in {
+  animation: vfx-story-line-in 0.22s ease-out;
+}
+
+html[data-vfx="full"] .vfx-story-punch {
+  animation: vfx-story-punch 0.24s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes vfx-story-speaker-in {
+  0% { opacity: 0; transform: translateX(-6px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes vfx-story-line-in {
+  0% { opacity: 0.35; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes vfx-story-punch {
+  0% { transform: translateY(0); }
+  38% { transform: translateY(-3px) scale(1.008); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* --- Quick Guide Step Pop & Menu Fade --- */
+html:not([data-vfx="off"]) .vfx-guide-pop {
+  animation: vfx-guide-pop 0.26s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+@keyframes vfx-guide-pop {
+  0% { transform: translateY(4px) scale(0.97); }
+  60% { transform: translateY(-2px) scale(1.015); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+html:not([data-vfx="off"]) .menu-panel:not([hidden]) {
+  animation: vfx-menu-in 0.18s ease-out;
+}
+
+@keyframes vfx-menu-in {
+  0% { opacity: 0; transform: translateY(-6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Complete override when user sets Visual Effects to OFF */
+html[data-vfx="off"] .guide-focus:after {
+  animation: none;
+}
+
+html[data-vfx="off"] * {
+  scroll-behavior: auto;
+}

@@ -466,6 +466,9 @@ class GameAudioEngine {
     this.bgmFilter = null;
     this.delaySend = null;
     this.noiseBuffer = null;
+    this.rumbleGain = null;
+    this.rumbleFilter = null;
+    this.ambientGain = null;
 
     this.desiredTrack = "title";
     this.activeTrackName = null;
@@ -559,6 +562,40 @@ class GameAudioEngine {
         data[i] = Math.random() * 2 - 1;
       }
       this.noiseBuffer = buffer;
+
+      // Continuous collapse-scale low-end rumble loop (fed by VFX cascadeEnergy via setRumbleLevel)
+      try {
+        const rumbleSrc = this.ctx.createBufferSource();
+        rumbleSrc.buffer = this.noiseBuffer;
+        rumbleSrc.loop = true;
+        this.rumbleFilter = this.ctx.createBiquadFilter();
+        this.rumbleFilter.type = "lowpass";
+        this.rumbleFilter.frequency.value = 95;
+        this.rumbleFilter.Q.value = 1.4;
+        this.rumbleGain = this.ctx.createGain();
+        this.rumbleGain.gain.value = 0.0001;
+        rumbleSrc.connect(this.rumbleFilter);
+        this.rumbleFilter.connect(this.rumbleGain);
+        this.rumbleGain.connect(this.seInput);
+        rumbleSrc.start(0);
+
+        // Subtle Osaka worksite outdoor air/city ambient bed (routed through bgmGain so BGM controls it)
+        const ambSrc = this.ctx.createBufferSource();
+        ambSrc.buffer = this.noiseBuffer;
+        ambSrc.loop = true;
+        const ambFilter = this.ctx.createBiquadFilter();
+        ambFilter.type = "bandpass";
+        ambFilter.frequency.value = 340;
+        ambFilter.Q.value = 0.55;
+        this.ambientGain = this.ctx.createGain();
+        this.ambientGain.gain.value = 0.0001;
+        ambSrc.connect(ambFilter);
+        ambFilter.connect(this.ambientGain);
+        this.ambientGain.connect(this.bgmGain);
+        ambSrc.start(0);
+      } catch {
+        // Ignore if environment restricts continuous buffer sources
+      }
 
       this.applyVolumes(true);
 
@@ -671,6 +708,10 @@ class GameAudioEngine {
   }
 
   getTrackLabel() {
+    if (window.__gameI18n) {
+      const label = window.__gameI18n.trackLabel(this.desiredTrack);
+      if (label) return label;
+    }
     return TRACK_LABELS[this.desiredTrack] || TRACK_LABELS.title;
   }
 
@@ -707,6 +748,33 @@ class GameAudioEngine {
     const now = this.ctx.currentTime;
     const targetCutoff = this.paused && this.mode === "running" ? 1100 : 8800;
     this.bgmFilter.frequency.setTargetAtTime(targetCutoff, now, 0.08);
+
+    // Subtle Osaka outdoor site ambient bed (softly present during gameplay, muted when paused/hidden)
+    if (this.ambientGain) {
+      const ambLevel =
+        document.hidden || this.paused || this.inStory
+          ? 0.0001
+          : this.inTitle
+            ? 0.012
+            : this.mode === "running"
+              ? 0.042
+              : 0.026;
+      this.ambientGain.gain.setTargetAtTime(ambLevel, now, 0.18);
+    }
+    if (this.paused || this.mode !== "running") {
+      this.setRumbleLevel(0);
+    }
+  }
+
+  setRumbleLevel(level = 0) {
+    if (!this.ctx || !this.rumbleGain || !this.rumbleFilter) return;
+    const now = this.ctx.currentTime;
+    const muted = this.settings.masterMuted || this.settings.seMuted || this.paused || document.hidden || this.mode !== "running";
+    const clamped = muted ? 0 : Math.max(0, Math.min(1, Number(level) || 0));
+    const gainTarget = clamped <= 0.02 ? 0.0001 : clamped * clamped * 0.24;
+    const freqTarget = 85 + clamped * 165;
+    this.rumbleGain.gain.setTargetAtTime(gainTarget, now, clamped > 0 ? 0.05 : 0.08);
+    this.rumbleFilter.frequency.setTargetAtTime(freqTarget, now, 0.06);
   }
 
   switchTrack(name) {
@@ -1210,8 +1278,9 @@ class GameAudioEngine {
       case "storyLine": {
         if (!this.canTrigger("storyLine", 0.04)) return;
         const speaker = data.speaker || "";
-        const isGen = speaker.includes("ゲン");
-        const base = isGen ? 320 : speaker.includes("ミキ") ? 580 : 440;
+        const isGen = speaker.includes("ゲン") || speaker.includes("Gen");
+        const isMiki = speaker.includes("ミキ") || speaker.includes("Miki");
+        const base = isGen ? 320 : isMiki ? 580 : 440;
         const jitter = 0.94 + Math.random() * 0.12;
         this.seTone({ type: "triangle", freq: base * jitter, endFreq: base * 0.85, dur: 0.05, vol: 0.13 });
         break;
@@ -1290,22 +1359,26 @@ class GameAudioEngine {
 
       case "blast": {
         if (!this.canTrigger("blast", 0.06)) return;
-        // Massive layered dynamite explosion!
-        this.seTone({ type: "sine", freq: 135, endFreq: 26, dur: 0.62, vol: 0.55, attack: 0.004 });
-        this.seTone({ type: "triangle", freq: 90, endFreq: 30, dur: 0.45, vol: 0.35, attack: 0.005 });
-        this.seNoise({ dur: 0.72, vol: 0.48, filterType: "lowpass", freq: 1600, endFreq: 140, attack: 0.005 });
-        this.seNoise({ dur: 0.28, vol: 0.3, filterType: "bandpass", freq: 2400, endFreq: 700, q: 0.9, delay: 0.02 });
-        // Debris crackle tail
-        this.seNoise({ dur: 0.34, vol: 0.16, filterType: "bandpass", freq: 3200, endFreq: 1100, q: 2.5, delay: 0.14 });
+        // Brief cinematic BGM duck so the dynamite boom hits hard then jazz rushes back
+        this.duckBgm(0.45, 0.22, 0.45);
+        // Massive layered dynamite explosion (sub-bass chest punch + pressure wave + debris crumble tail)
+        this.seTone({ type: "sine", freq: 145, endFreq: 24, dur: 0.68, vol: 0.58, attack: 0.003 });
+        this.seTone({ type: "triangle", freq: 88, endFreq: 28, dur: 0.5, vol: 0.36, attack: 0.004 });
+        this.seNoise({ dur: 0.78, vol: 0.5, filterType: "lowpass", freq: 1850, endFreq: 120, attack: 0.004 });
+        this.seNoise({ dur: 0.3, vol: 0.32, filterType: "bandpass", freq: 2500, endFreq: 680, q: 0.85, delay: 0.015 });
+        // Gritty rubble & timber scatter tail
+        this.seNoise({ dur: 0.42, vol: 0.18, filterType: "bandpass", freq: 3100, endFreq: 950, q: 2.1, delay: 0.13 });
+        this.seTone({ type: "sine", freq: 72, endFreq: 32, dur: 0.28, vol: 0.22, delay: 0.16 });
         break;
       }
 
       case "precise": {
         if (!this.canTrigger("precise", 0.05)) return;
-        // Tight surgical shaped-charge crack!
-        this.seTone({ type: "sine", freq: 260, endFreq: 52, dur: 0.24, vol: 0.42, attack: 0.002 });
-        this.seNoise({ dur: 0.18, vol: 0.4, filterType: "bandpass", freq: 2600, endFreq: 520, q: 1.1, attack: 0.002 });
-        this.seTone({ type: "square", freq: 1480, endFreq: 420, dur: 0.08, vol: 0.15, filterFreq: 3200 });
+        // Tight surgical shaped-charge snap + clean metallic overtone ring (distinct from wide dynamite)
+        this.seTone({ type: "sine", freq: 280, endFreq: 56, dur: 0.22, vol: 0.42, attack: 0.002 });
+        this.seNoise({ dur: 0.16, vol: 0.42, filterType: "bandpass", freq: 2900, endFreq: 580, q: 1.25, attack: 0.002 });
+        this.seTone({ type: "square", freq: 1620, endFreq: 480, dur: 0.075, vol: 0.14, filterFreq: 3600 });
+        this.seTone({ type: "sine", freq: 2480, endFreq: 1960, dur: 0.18, vol: 0.09, delay: 0.015 });
         break;
       }
 
@@ -1320,11 +1393,25 @@ class GameAudioEngine {
 
       case "break": {
         if (!this.canTrigger("break", 0.055)) return;
-        // Structural beam/joint snapping & splintering!
-        const p = 0.85 + Math.random() * 0.32;
-        this.seNoise({ dur: 0.17, vol: 0.3, filterType: "bandpass", freq: 1450 * p, endFreq: 420, q: 1.4 });
-        this.seTone({ type: "triangle", freq: 280 * p, endFreq: 75, dur: 0.14, vol: 0.26 });
-        this.seNoise({ dur: 0.07, vol: 0.18, filterType: "highpass", freq: 2600, delay: 0.03 });
+        // Material-aware structural beam/joint snapping & splintering!
+        const mat = data.material || "wood";
+        const p = 0.86 + Math.random() * 0.28;
+        if (mat === "steel") {
+          // Sharp metallic bolt shear + resonant steel ping
+          this.seNoise({ dur: 0.14, vol: 0.26, filterType: "bandpass", freq: 3200 * p, endFreq: 1200, q: 2.6 });
+          this.seTone({ type: "sawtooth", freq: 720 * p, endFreq: 310 * p, dur: 0.14, vol: 0.2, filterFreq: 3200 });
+          this.seTone({ type: "sine", freq: 1480 * p, endFreq: 1320 * p, dur: 0.22, vol: 0.12, delay: 0.015 });
+        } else if (mat === "concrete") {
+          // Dense stony crack + heavy chunk drop
+          this.seNoise({ dur: 0.2, vol: 0.34, filterType: "lowpass", freq: 1250 * p, endFreq: 260 });
+          this.seTone({ type: "sine", freq: 175 * p, endFreq: 52, dur: 0.18, vol: 0.3 });
+          this.seNoise({ dur: 0.12, vol: 0.18, filterType: "bandpass", freq: 2100 * p, q: 1.8, delay: 0.04 });
+        } else {
+          // Crisp dry Osaka timber snap + splintering crackle
+          this.seNoise({ dur: 0.16, vol: 0.3, filterType: "bandpass", freq: 1650 * p, endFreq: 480, q: 1.5 });
+          this.seTone({ type: "triangle", freq: 310 * p, endFreq: 86, dur: 0.13, vol: 0.26 });
+          this.seNoise({ dur: 0.08, vol: 0.2, filterType: "highpass", freq: 2700, delay: 0.025 });
+        }
         break;
       }
 
@@ -1365,19 +1452,34 @@ class GameAudioEngine {
       }
 
       case "impact": {
-        if (!this.canTrigger("impact", 0.065)) return;
+        if (!this.canTrigger("impact", 0.06)) return;
         const impulse = data.impulse || 160;
+        const mat = data.material || "concrete";
         const norm = Math.min(1, Math.max(0.18, (impulse - 90) / 480));
-        const p = 0.82 + Math.random() * 0.36;
-        // Heavy rubble / beam impact rumble
-        this.seTone({ type: "sine", freq: 118 * p, endFreq: 36, dur: 0.16 + norm * 0.18, vol: 0.34 * norm });
-        this.seNoise({
-          dur: 0.14 + norm * 0.22,
-          vol: 0.32 * norm,
-          filterType: "lowpass",
-          freq: (650 + norm * 1100) * p,
-          endFreq: 160,
-        });
+        // Larger impacts pitch slightly lower for heavy weight feel
+        const weightPitch = 1.12 - norm * 0.28;
+        const p = (0.88 + Math.random() * 0.24) * weightPitch;
+        // Core rubble / floor impact sub-thud
+        this.seTone({ type: "sine", freq: 118 * p, endFreq: 32, dur: 0.16 + norm * 0.22, vol: 0.36 * norm });
+        if (mat === "steel") {
+          // Metallic clang overtone + debris crunch
+          this.seTone({ type: "triangle", freq: 620 * p, endFreq: 410 * p, dur: 0.14 + norm * 0.12, vol: 0.16 * norm });
+          this.seTone({ type: "sine", freq: 1180 * p, endFreq: 1090 * p, dur: 0.18, vol: 0.09 * norm });
+          this.seNoise({ dur: 0.12 + norm * 0.16, vol: 0.24 * norm, filterType: "bandpass", freq: 2100 * p, endFreq: 680, q: 1.4 });
+        } else if (mat === "wood") {
+          // Hollow wooden beam clatter
+          this.seTone({ type: "triangle", freq: 245 * p, endFreq: 105 * p, dur: 0.11 + norm * 0.1, vol: 0.22 * norm });
+          this.seNoise({ dur: 0.11 + norm * 0.15, vol: 0.25 * norm, filterType: "bandpass", freq: 1050 * p, endFreq: 360, q: 1.1 });
+        } else {
+          // Heavy concrete rumble + gravelly tail
+          this.seNoise({
+            dur: 0.16 + norm * 0.26,
+            vol: 0.34 * norm,
+            filterType: "lowpass",
+            freq: (680 + norm * 1150) * p,
+            endFreq: 140,
+          });
+        }
         break;
       }
 
@@ -1387,6 +1489,32 @@ class GameAudioEngine {
         this.seNoise({ dur: 0.2, vol: 0.3, filterType: "bandpass", freq: 2200, endFreq: 600, q: 1.1 });
         this.seTone({ type: "square", freq: 740, dur: 0.08, vol: 0.15, filterFreq: 1800 });
         this.seTone({ type: "square", freq: 520, dur: 0.12, vol: 0.16, delay: 0.085, filterFreq: 1600 });
+        break;
+      }
+
+      case "goalMet": {
+        if (!this.canTrigger("goalMet", 0.6)) return;
+        // Bright crisp two-tone demolition target cleared ding!
+        this.seTone({ type: "triangle", freq: 880, dur: 0.11, vol: 0.22 });
+        this.seTone({ type: "sine", freq: 1318.5, dur: 0.26, vol: 0.24, delay: 0.065 });
+        this.seTone({ type: "sine", freq: 1760, dur: 0.22, vol: 0.12, delay: 0.11 });
+        break;
+      }
+
+      case "stamp": {
+        if (!this.canTrigger("stamp", 0.15)) return;
+        // Tactile wooden contractor hanko stamp slam
+        this.seTone({ type: "sine", freq: 165, endFreq: 58, dur: 0.12, vol: 0.34, attack: 0.002 });
+        this.seNoise({ dur: 0.075, vol: 0.22, filterType: "bandpass", freq: 1450, endFreq: 520, q: 1.2 });
+        break;
+      }
+
+      case "starPop": {
+        const idx = clampInt(data.index, 0, 2, 0);
+        const starMidi = [77, 81, 84][idx]; // F5, A5, C6 bright ascending triad
+        const f = midiToFreq(starMidi);
+        this.seTone({ type: "triangle", freq: f, dur: 0.18, vol: 0.22 });
+        this.seTone({ type: "sine", freq: f * 2, dur: 0.22, vol: 0.11, delay: 0.015 });
         break;
       }
 
@@ -1565,12 +1693,12 @@ class GameAudioEngine {
 
       case "simEvent": {
         const k = payload.kind;
-        if (k === "blast") this.playSE("blast");
-        else if (k === "precise") this.playSE("precise");
-        else if (k === "cut") this.playSE("cut");
-        else if (k === "break") this.playSE("break");
-        else if (k === "wire") this.playSE("wire");
-        else if (k === "jack") this.playSE("jack");
+        if (k === "blast") this.playSE("blast", payload);
+        else if (k === "precise") this.playSE("precise", payload);
+        else if (k === "cut") this.playSE("cut", payload);
+        else if (k === "break") this.playSE("break", payload);
+        else if (k === "wire") this.playSE("wire", payload);
+        else if (k === "jack") this.playSE("jack", payload);
         else if (k === "weight") this.playSE("weight", payload);
         else if (k === "pad") this.playSE("pad", payload);
         else if (k === "neighborHit" || k === "safeHit") this.playSE("dangerHit", payload);
@@ -1581,6 +1709,9 @@ class GameAudioEngine {
         this.playSE("impact", payload);
         break;
     }
+
+    // Forward read-only game events to decoupled VFX engine
+    window.__gameVfx?.onEvent?.(event, payload);
   }
 }
 
@@ -1594,7 +1725,8 @@ const DEFAULT_PREFS = {
   defaultSpeed: 1,       // 0.5 | 1 | 2
   showOutline: false,    // keep original building outline during demolition
   showGuide: true,       // show floating quick-guide tips
-  reducedMotion: false,  // reduce explosion rings, dust, and pulsing rings
+  vfxLevel: "full",      // "full" | "reduced" | "off"
+  reducedMotion: false,  // legacy compat flag (synced from vfxLevel)
   invertZoom: false,     // invert wheel zoom direction
 };
 
@@ -1602,6 +1734,11 @@ function sanitizeSpeed(v) {
   const n = Number(v);
   if (n === 0.5 || n === 1 || n === 2) return n;
   return DEFAULT_PREFS.defaultSpeed;
+}
+
+function sanitizeVfxLevel(v, legacyReduced = false) {
+  if (v === "full" || v === "reduced" || v === "off") return v;
+  return legacyReduced ? "reduced" : DEFAULT_PREFS.vfxLevel;
 }
 
 class GamePreferences {
@@ -1616,11 +1753,13 @@ class GamePreferences {
       const raw = localStorage.getItem(PREFS_STORAGE_KEY);
       if (!raw) return { ...DEFAULT_PREFS };
       const parsed = JSON.parse(raw);
+      const vfxLevel = sanitizeVfxLevel(parsed.vfxLevel, Boolean(parsed.reducedMotion));
       return {
         defaultSpeed: sanitizeSpeed(parsed.defaultSpeed),
         showOutline: Boolean(parsed.showOutline),
         showGuide: parsed.showGuide === undefined ? DEFAULT_PREFS.showGuide : Boolean(parsed.showGuide),
-        reducedMotion: Boolean(parsed.reducedMotion),
+        vfxLevel,
+        reducedMotion: vfxLevel !== "full",
         invertZoom: Boolean(parsed.invertZoom),
       };
     } catch {
@@ -1640,19 +1779,33 @@ class GamePreferences {
     return this.prefs;
   }
 
+  getVfxLevel() {
+    return this.prefs.vfxLevel || "full";
+  }
+
   isReducedMotion() {
+    if (this.prefs.vfxLevel === "off" || this.prefs.vfxLevel === "reduced") return true;
     return this.prefs.reducedMotion || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
   applyDOM() {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
-    root.dataset.reducedMotion = String(this.prefs.reducedMotion);
+    const level = this.getVfxLevel();
+    root.dataset.vfx = level;
+    root.dataset.reducedMotion = String(level !== "full");
     root.dataset.hideGuide = String(!this.prefs.showGuide);
+    window.__gameVfx?.setLevel?.(level);
   }
 
   update(patch) {
     if ("defaultSpeed" in patch) patch.defaultSpeed = sanitizeSpeed(patch.defaultSpeed);
+    if ("vfxLevel" in patch) {
+      patch.vfxLevel = sanitizeVfxLevel(patch.vfxLevel);
+      patch.reducedMotion = patch.vfxLevel !== "full";
+    } else if ("reducedMotion" in patch) {
+      patch.vfxLevel = patch.reducedMotion ? "reduced" : "full";
+    }
     Object.assign(this.prefs, patch);
     this.save();
     this.applyDOM();
@@ -1701,56 +1854,84 @@ function mountAudioUI(engine, prefsStore) {
   const closeBtn = existingForm?.querySelector('button[type="submit"]');
   if (!body || !existingForm || !closeBtn) return;
 
+  const t = (key, ...args) => (window.__gameI18n ? window.__gameI18n.t(key, ...args) : key);
+  let openedFromInGame = false;
+
   existingForm.classList.add("dialog-footer");
 
   // Insert subtitle under <h2>設定</h2>
   const heading = document.getElementById("title-options-heading");
   const subtitle = document.createElement("p");
   subtitle.className = "audio-settings-subtitle";
-  subtitle.textContent = "サウンド・操作・表示の設定を変更できます（自動保存）";
+  subtitle.dataset.i18n = "settingsSubtitle";
+  subtitle.textContent = "言語・サウンド・操作・表示の設定を変更できます（自動保存）";
   heading?.insertAdjacentElement("afterend", subtitle);
 
   // Build settings panel
   const container = document.createElement("div");
   container.className = "audio-settings";
   container.innerHTML = `
-    <p class="settings-section-title">サウンド</p>
-    <div class="audio-settings-card" role="group" aria-label="音量調整">
-      ${renderChannelRow("master", "全体音量", "MASTER")}
-      ${renderChannelRow("bgm", "BGM音量", "BGM")}
-      ${renderChannelRow("se", "効果音音量", "SE")}
-      <div class="audio-now-playing">
-        <span>${ICON_NOTE} 再生中BGM</span>
-        <strong id="audio-track-name"></strong>
-      </div>
-      <div class="audio-settings-tools">
-        <button type="button" class="audio-mini-btn" id="audio-test-se">効果音テスト</button>
+    <p class="settings-section-title" data-i18n="secLanguage">言語 / LANGUAGE</p>
+    <div class="audio-settings-card" role="group" aria-label="Language">
+      <div class="pref-row">
+        <div class="pref-copy">
+          <span class="pref-title" data-i18n="langLabel">表示言語</span>
+          <span class="pref-desc" data-i18n="langDesc">ゲーム内のテキストと会話の表示言語を切り替えます</span>
+        </div>
+        <div class="pref-segment pref-lang-segment" role="group" aria-label="Language">
+          <button type="button" data-pref-lang="ja" aria-pressed="true">日本語</button>
+          <button type="button" data-pref-lang="en" aria-pressed="false">English</button>
+        </div>
       </div>
     </div>
 
-    <p class="settings-section-title">ゲームプレイ・表示</p>
-    <div class="audio-settings-card" role="group" aria-label="ゲームプレイ・表示設定">
+    <p class="settings-section-title" data-i18n="secSound">サウンド</p>
+    <div class="audio-settings-card" role="group" aria-label="Audio">
+      ${renderChannelRow("master", "全体音量", "MASTER", "volMaster")}
+      ${renderChannelRow("bgm", "BGM音量", "BGM", "volBgm")}
+      ${renderChannelRow("se", "効果音音量", "SE", "volSe")}
+      <div class="audio-now-playing">
+        <span>${ICON_NOTE} <span data-i18n="nowPlaying">再生中BGM</span></span>
+        <strong id="audio-track-name"></strong>
+      </div>
+      <div class="audio-settings-tools">
+        <button type="button" class="audio-mini-btn" id="audio-test-se" data-i18n="testSeBtn">効果音テスト</button>
+      </div>
+    </div>
+
+    <p class="settings-section-title" data-i18n="secGameplay">ゲームプレイ・表示</p>
+    <div class="audio-settings-card" role="group" aria-label="Gameplay and Display">
       <div class="pref-row">
         <div class="pref-copy">
-          <span class="pref-title">解体時の標準再生速度</span>
-          <span class="pref-desc">解体開始時のスピードをあらかじめ指定します</span>
+          <span class="pref-title" data-i18n="prefSpeedTitle">解体時の標準再生速度</span>
+          <span class="pref-desc" data-i18n="prefSpeedDesc">解体開始時のスピードをあらかじめ指定します</span>
         </div>
-        <div class="pref-segment" role="group" aria-label="標準再生速度">
+        <div class="pref-segment" role="group" aria-label="Default Playback Speed">
           <button type="button" data-pref-speed="0.5" aria-pressed="false">0.5×</button>
           <button type="button" data-pref-speed="1" aria-pressed="true">1×</button>
           <button type="button" data-pref-speed="2" aria-pressed="false">2×</button>
         </div>
       </div>
 
-      ${renderSwitchRow("showOutline", "解体中に元の形を表示", "建物が崩れる前の輪郭をうっすら残して見比べやすくします")}
-      ${renderSwitchRow("showGuide", "操作ガイドを表示", "新しい道具が登場したときの説明パネルを表示します")}
-      ${renderSwitchRow("reducedMotion", "演出をひかえめにする", "爆発の波紋・砂煙・点滅アニメーションを抑えます")}
-      ${renderSwitchRow("invertZoom", "ホイールズームを反転", "マウスホイール／トラックパッドの拡大縮小方向を逆にします")}
+      ${renderSwitchRow("showOutline", "解体中に元の形を表示", "建物が崩れる前の輪郭をうっすら残して見比べやすくします", "prefOutlineTitle", "prefOutlineDesc")}
+      ${renderSwitchRow("showGuide", "操作ガイドを表示", "新しい道具が登場したときの説明パネルを表示します", "prefGuideTitle", "prefGuideDesc")}
+      <div class="pref-row">
+        <div class="pref-copy">
+          <span class="pref-title" data-i18n="prefVfxTitle">演出の強さ</span>
+          <span class="pref-desc" data-i18n="prefVfxDesc">破片・火花・画面揺れ・リザルト演出の強さを選びます</span>
+        </div>
+        <div class="pref-segment pref-vfx-segment" role="group" aria-label="Visual Effects">
+          <button type="button" data-pref-vfx="full" data-i18n="vfxFull" aria-pressed="true">標準</button>
+          <button type="button" data-pref-vfx="reduced" data-i18n="vfxReduced" aria-pressed="false">ひかえめ</button>
+          <button type="button" data-pref-vfx="off" data-i18n="vfxOff" aria-pressed="false">オフ</button>
+        </div>
+      </div>
+      ${renderSwitchRow("invertZoom", "ホイールズームを反転", "マウスホイール／トラックパッドの拡大縮小方向を逆にします", "prefZoomTitle", "prefZoomDesc")}
     </div>
 
     <div class="audio-settings-tools">
-      <button type="button" class="audio-mini-btn" id="audio-reset-defaults">設定を初期値に戻す</button>
-      <button type="button" class="audio-mini-btn danger" id="settings-reset-save">進行データを初期化…</button>
+      <button type="button" class="audio-mini-btn" id="audio-reset-defaults" data-i18n="resetSettingsBtn">設定を初期値に戻す</button>
+      <button type="button" class="audio-mini-btn danger" id="settings-reset-save" data-i18n="resetSaveBtn">進行データを初期化…</button>
     </div>
   `;
 
@@ -1767,9 +1948,29 @@ function mountAudioUI(engine, prefsStore) {
     };
   }
   const trackNameEl = container.querySelector("#audio-track-name");
+  const langBtns = [...container.querySelectorAll("[data-pref-lang]")];
   const speedBtns = [...container.querySelectorAll("[data-pref-speed]")];
+  const vfxBtns = [...container.querySelectorAll("[data-pref-vfx]")];
   const switchBtns = [...container.querySelectorAll("[data-pref-switch]")];
   const resetSaveBtn = container.querySelector("#settings-reset-save");
+
+  function syncSettingsLanguage() {
+    if (!window.__gameI18n) return;
+    const lang = window.__gameI18n.lang;
+    for (const btn of langBtns) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.prefLang === lang));
+    }
+    subtitle.textContent = t("settingsSubtitle");
+    for (const el of container.querySelectorAll("[data-i18n]")) {
+      el.textContent = t(el.dataset.i18n);
+    }
+    closeBtn.textContent = openedFromInGame ? t("close") : t("returnToTitle");
+    const menuBtn = document.getElementById("menu-audio-options");
+    if (menuBtn) menuBtn.textContent = t("settingsBtn");
+    const railBtn = document.getElementById("toolbox-audio-options");
+    if (railBtn) railBtn.textContent = t("settingsBtn");
+    syncAudioControls(engine.settings);
+  }
 
   function syncAudioControls(settings) {
     for (const ch of channels) {
@@ -1780,7 +1981,10 @@ function mountAudioUI(engine, prefsStore) {
       slider.value = String(val);
       slider.style.setProperty("--pct", `${val}%`);
       muteBtn.setAttribute("aria-pressed", String(muted));
-      muteBtn.setAttribute("aria-label", `${ch.toUpperCase()}を${muted ? "ミュート解除" : "ミュート"}`);
+      const aria = window.__gameI18n
+        ? t("muteAria", ch, muted)
+        : `${ch.toUpperCase()}を${muted ? "ミュート解除" : "ミュート"}`;
+      muteBtn.setAttribute("aria-label", aria);
       muteBtn.innerHTML = muted ? ICON_SPEAKER_OFF : ICON_SPEAKER_ON;
       value.textContent = muted ? "MUTE" : `${val}%`;
     }
@@ -1793,6 +1997,9 @@ function mountAudioUI(engine, prefsStore) {
     for (const btn of speedBtns) {
       btn.setAttribute("aria-pressed", String(Number(btn.dataset.prefSpeed) === prefs.defaultSpeed));
     }
+    for (const btn of vfxBtns) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.prefVfx === (prefs.vfxLevel || "full")));
+    }
     for (const btn of switchBtns) {
       const key = btn.dataset.prefSwitch;
       btn.setAttribute("aria-checked", String(Boolean(prefs[key])));
@@ -1801,6 +2008,16 @@ function mountAudioUI(engine, prefsStore) {
       const continueBtn = document.getElementById("title-continue");
       resetSaveBtn.disabled = Boolean(continueBtn?.disabled);
     }
+  }
+
+  for (const btn of langBtns) {
+    btn.addEventListener("click", () => {
+      engine.unlock();
+      if (window.__gameI18n) {
+        window.__gameI18n.setLang(btn.dataset.prefLang);
+      }
+      engine.playSE("uiClick");
+    });
   }
 
   for (const ch of channels) {
@@ -1842,6 +2059,14 @@ function mountAudioUI(engine, prefsStore) {
     });
   }
 
+  for (const btn of vfxBtns) {
+    btn.addEventListener("click", () => {
+      engine.unlock();
+      prefsStore.update({ vfxLevel: btn.dataset.prefVfx });
+      engine.playSE("uiClick");
+    });
+  }
+
   for (const btn of switchBtns) {
     btn.addEventListener("click", () => {
       engine.unlock();
@@ -1878,7 +2103,10 @@ function mountAudioUI(engine, prefsStore) {
   // Update close button label depending on whether opened from Title or In-Game
   function openOptionsDialog(fromInGame) {
     engine.unlock();
-    closeBtn.textContent = fromInGame ? "閉じる" : "タイトルへ戻る";
+    openedFromInGame = Boolean(fromInGame);
+    closeBtn.textContent = openedFromInGame
+      ? (window.__gameI18n ? t("close") : "閉じる")
+      : (window.__gameI18n ? t("returnToTitle") : "タイトルへ戻る");
     syncAudioControls(engine.settings);
     syncPrefControls(prefsStore.get());
     if (!dialog.open) {
@@ -1892,7 +2120,8 @@ function mountAudioUI(engine, prefsStore) {
     "click",
     () => {
       engine.unlock();
-      closeBtn.textContent = "タイトルへ戻る";
+      openedFromInGame = false;
+      closeBtn.textContent = window.__gameI18n ? t("returnToTitle") : "タイトルへ戻る";
       syncAudioControls(engine.settings);
       syncPrefControls(prefsStore.get());
       engine.playSE("uiOpen");
@@ -1908,14 +2137,14 @@ function mountAudioUI(engine, prefsStore) {
     if (e.key !== "Escape") e.stopPropagation();
   });
 
-  // Convenient in-game "設定" access in #menu-panel & .toolbox-actions
+  // Convenient in-game "設定 / Settings" access in #menu-panel & .toolbox-actions
   const returnTitleBtn = document.getElementById("return-title");
   if (returnTitleBtn && !document.getElementById("menu-audio-options")) {
     const menuAudioBtn = document.createElement("button");
     menuAudioBtn.type = "button";
     menuAudioBtn.id = "menu-audio-options";
     menuAudioBtn.className = "button menu-audio-btn";
-    menuAudioBtn.textContent = "設定";
+    menuAudioBtn.textContent = window.__gameI18n ? t("settingsBtn") : "設定";
     menuAudioBtn.addEventListener("click", () => {
       const menuPanel = document.getElementById("menu-panel");
       if (menuPanel) menuPanel.hidden = true;
@@ -1931,23 +2160,25 @@ function mountAudioUI(engine, prefsStore) {
     const railAudioBtn = document.createElement("button");
     railAudioBtn.type = "button";
     railAudioBtn.id = "toolbox-audio-options";
-    railAudioBtn.textContent = "設定";
+    railAudioBtn.textContent = window.__gameI18n ? t("settingsBtn") : "設定";
     railAudioBtn.addEventListener("click", () => openOptionsDialog(true));
     helpBtn.insertAdjacentElement("afterend", railAudioBtn);
   }
 
   engine.onUIChange((settings) => syncAudioControls(settings));
   prefsStore.onChange((prefs) => syncPrefControls(prefs));
+  window.__gameI18n?.onChange(() => syncSettingsLanguage());
   syncAudioControls(engine.settings);
   syncPrefControls(prefsStore.get());
+  syncSettingsLanguage();
 }
 
-function renderChannelRow(channel, label, tag) {
+function renderChannelRow(channel, label, tag, i18nKey) {
   return `
     <div class="audio-row" data-channel="${channel}" data-muted="false">
       <div class="audio-row-header">
         <label class="audio-row-label" for="audio-slider-${channel}">
-          <span>${label}</span>
+          <span data-i18n="${i18nKey}">${label}</span>
           <span class="audio-row-tag">${tag}</span>
         </label>
         <output class="audio-row-value" data-channel="${channel}" for="audio-slider-${channel}">${DEFAULT_SETTINGS[channel]}%</output>
@@ -1958,12 +2189,12 @@ function renderChannelRow(channel, label, tag) {
   `;
 }
 
-function renderSwitchRow(key, title, desc) {
+function renderSwitchRow(key, title, desc, titleKey, descKey) {
   return `
     <div class="pref-row">
       <div class="pref-copy">
-        <span class="pref-title" id="pref-label-${key}">${title}</span>
-        <span class="pref-desc">${desc}</span>
+        <span class="pref-title" id="pref-label-${key}" data-i18n="${titleKey}">${title}</span>
+        <span class="pref-desc" data-i18n="${descKey}">${desc}</span>
       </div>
       <button type="button" class="pref-switch" role="switch" data-pref-switch="${key}" aria-checked="false" aria-labelledby="pref-label-${key}"></button>
     </div>
@@ -1978,37 +2209,6 @@ const engine = new GameAudioEngine();
 const prefsStore = new GamePreferences();
 window.__gameAudio = engine;
 window.__gamePrefs = prefsStore;
-
-function mountTitleAutoplayHint(engine) {
-  const titleArt = document.querySelector("#title-screen .title-art");
-  if (!titleArt || document.getElementById("title-bgm-hint")) return;
-
-  const hint = document.createElement("button");
-  hint.type = "button";
-  hint.id = "title-bgm-hint";
-  hint.className = "title-bgm-hint";
-  hint.innerHTML = `${ICON_NOTE}<span>画面クリックでBGM再生</span>`;
-  hint.hidden = true;
-
-  hint.addEventListener("click", (e) => {
-    e.stopPropagation();
-    engine.unlock();
-    updateHint();
-  });
-
-  titleArt.append(hint);
-
-  function updateHint() {
-    const muted = engine.settings.masterMuted || engine.settings.bgmMuted || engine.settings.master === 0 || engine.settings.bgm === 0;
-    const unlocked = engine.isRunning();
-    hint.hidden = unlocked || muted;
-  }
-
-  engine.onUIChange(updateHint);
-
-  // Give tryAutoplay() a brief moment to settle before showing the hint
-  window.setTimeout(updateHint, 220);
-}
 
 function bindGlobalInteractions() {
   const unlockHandler = () => engine.unlock();
@@ -2040,14 +2240,15 @@ function bindGlobalInteractions() {
     // Buttons that already emit dedicated SE via game hooks or custom handlers
     if (
       btn.hasAttribute("data-tool") ||
+      btn.hasAttribute("data-pref-lang") ||
       btn.hasAttribute("data-pref-speed") ||
+      btn.hasAttribute("data-pref-vfx") ||
       btn.hasAttribute("data-pref-switch") ||
       id === "run" ||
       id === "remove-equipment" ||
       id === "pause" ||
       id === "story-next" ||
       id === "title-options" ||
-      id === "title-bgm-hint" ||
       id === "audio-test-se" ||
       id === "audio-reset-defaults" ||
       btn.classList.contains("audio-mute-btn")
@@ -2074,11 +2275,9 @@ function bindGlobalInteractions() {
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     mountAudioUI(engine, prefsStore);
-    mountTitleAutoplayHint(engine);
     bindGlobalInteractions();
   });
 } else {
   mountAudioUI(engine, prefsStore);
-  mountTitleAutoplayHint(engine);
   bindGlobalInteractions();
 }

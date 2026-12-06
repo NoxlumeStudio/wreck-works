@@ -358,32 +358,151 @@ html[data-hide-guide="true"] #quick-guide {
   display: none !important;
 }
 
-/* Subtle autoplay unlock cue on title screen (hidden automatically once BGM is running) */
-.title-bgm-hint {
-  position: absolute;
-  right: 2.2%;
-  bottom: 2.8%;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: 1px solid #f3bc78cc;
-  border-radius: 999px;
-  background: #14242cd9;
-  color: #fff2dc;
-  font-size: clamp(11px, 1.25cqw, 14px);
+.pref-lang-segment button {
+  min-width: 72px;
+  font-family: inherit;
   font-weight: 800;
-  box-shadow: 0 4px 14px #00000055;
-  backdrop-filter: blur(4px);
-  transition: transform 0.12s, background-color 0.12s;
 }
 
-.title-bgm-hint:hover {
-  background: #1d323df0;
-  transform: translateY(-1px);
+.pref-vfx-segment button {
+  min-width: 56px;
+  padding: 3px 9px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
-.title-bgm-hint svg {
-  color: var(--orange);
+/* English title brand plaque (leaves original title artwork file unmodified) */
+.title-en-brand {
+  position: absolute;
+  left: 2.4%;
+  top: 2.8%;
+  z-index: 3;
+  display: grid;
+  gap: 1px;
+  padding: 0.7cqw 1.25cqw;
+  border: 1.5px solid #f7b35fcc;
+  border-radius: 0.75cqw;
+  background: #14242ce8;
+  box-shadow: 0 6px 18px #0000005c;
+  pointer-events: none;
+}
+
+.title-en-brand strong {
+  color: #ffc576;
+  font-size: 2.15cqw;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+}
+
+.title-en-brand span {
+  color: #f4efe4;
+  font-size: 1.02cqw;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+/* English typography & layout refinements to prevent clipping or overlap */
+html[data-lang="en"] .title-action {
+  font-size: 2.55cqw;
+}
+
+html[data-lang="en"] #title-continue span {
+  inset: 0 18% 10% 24%;
+}
+
+html[data-lang="en"] #title-new span {
+  inset: 0 14% 10% 24%;
+}
+
+html[data-lang="en"] #title-story,
+html[data-lang="en"] #title-options {
+  font-size: 1.48cqw;
+}
+
+html[data-lang="en"] #title-story span {
+  inset: 0 10% 6% 34%;
+}
+
+html[data-lang="en"] #title-options span {
+  inset: 0 16% 6% 32%;
+}
+
+html[data-lang="en"] #game {
+  --rail: clamp(92px, 9.4vw, 146px);
+}
+
+html[data-lang="en"] .hud h1 {
+  font-size: clamp(16px, 1.7vw, 26px);
+}
+
+html[data-lang="en"] .chip {
+  font-size: 12px;
+  gap: 8px;
+  padding: 6px 9px;
+}
+
+html[data-lang="en"] .button {
+  font-size: 13px;
+  padding: 5px 9px;
+}
+
+html[data-lang="en"] .tool-group .tool strong {
+  font-size: clamp(9.5px, 0.85vw, 12px);
+  line-height: 1.16;
+  overflow-wrap: break-word;
+}
+
+html[data-lang="en"] .tool-lock {
+  font-size: 9.5px;
+  line-height: 1.2;
+}
+
+html[data-lang="en"] .toolbox-actions button {
+  font-size: clamp(10px, 0.92vw, 12px);
+  padding: 3px 4px;
+}
+
+html[data-lang="en"] .stage-tab span {
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+html[data-lang="en"] .condition {
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+html[data-lang="en"] .dock button,
+html[data-lang="en"] .dock select {
+  font-size: 12px;
+  padding: 3px 6px;
+}
+
+html[data-lang="en"] .result dl {
+  column-gap: 10px;
+}
+
+html[data-lang="en"] .quick-guide {
+  width: min(278px, calc(100% - var(--rail) - 22px));
+}
+
+@media (max-width: 1100px) {
+  html[data-lang="en"] #game {
+    --rail: 86px;
+  }
+}
+
+@media (max-width: 510px) {
+  html[data-lang="en"] #game {
+    --rail: 72px;
+  }
+  html[data-lang="en"] .hud h1 {
+    font-size: 15px;
+  }
 }
