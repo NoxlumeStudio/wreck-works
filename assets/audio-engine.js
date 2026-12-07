@@ -1872,13 +1872,13 @@ function mountAudioUI(engine, prefsStore) {
   container.className = "audio-settings";
   container.innerHTML = `
     <p class="settings-section-title" data-i18n="secLanguage">言語 / LANGUAGE</p>
-    <div class="audio-settings-card" role="group" aria-label="Language">
+    <div class="audio-settings-card" role="group" data-i18n-aria="ariaSetLang" aria-label="言語設定">
       <div class="pref-row">
         <div class="pref-copy">
           <span class="pref-title" data-i18n="langLabel">表示言語</span>
           <span class="pref-desc" data-i18n="langDesc">ゲーム内のテキストと会話の表示言語を切り替えます</span>
         </div>
-        <div class="pref-segment pref-lang-segment" role="group" aria-label="Language">
+        <div class="pref-segment pref-lang-segment" role="group" data-i18n-aria="ariaSetLang" aria-label="言語設定">
           <button type="button" data-pref-lang="ja" aria-pressed="true">日本語</button>
           <button type="button" data-pref-lang="en" aria-pressed="false">English</button>
         </div>
@@ -1886,7 +1886,7 @@ function mountAudioUI(engine, prefsStore) {
     </div>
 
     <p class="settings-section-title" data-i18n="secSound">サウンド</p>
-    <div class="audio-settings-card" role="group" aria-label="Audio">
+    <div class="audio-settings-card" role="group" data-i18n-aria="ariaSetAudio" aria-label="サウンド設定">
       ${renderChannelRow("master", "全体音量", "MASTER", "volMaster")}
       ${renderChannelRow("bgm", "BGM音量", "BGM", "volBgm")}
       ${renderChannelRow("se", "効果音音量", "SE", "volSe")}
@@ -1900,13 +1900,13 @@ function mountAudioUI(engine, prefsStore) {
     </div>
 
     <p class="settings-section-title" data-i18n="secGameplay">ゲームプレイ・表示</p>
-    <div class="audio-settings-card" role="group" aria-label="Gameplay and Display">
+    <div class="audio-settings-card" role="group" data-i18n-aria="ariaSetGameplay" aria-label="ゲームプレイ・表示設定">
       <div class="pref-row">
         <div class="pref-copy">
           <span class="pref-title" data-i18n="prefSpeedTitle">解体時の標準再生速度</span>
           <span class="pref-desc" data-i18n="prefSpeedDesc">解体開始時のスピードをあらかじめ指定します</span>
         </div>
-        <div class="pref-segment" role="group" aria-label="Default Playback Speed">
+        <div class="pref-segment" role="group" data-i18n-aria="ariaSetSpeed" aria-label="解体時の標準再生速度">
           <button type="button" data-pref-speed="0.5" aria-pressed="false">0.5×</button>
           <button type="button" data-pref-speed="1" aria-pressed="true">1×</button>
           <button type="button" data-pref-speed="2" aria-pressed="false">2×</button>
@@ -1920,7 +1920,7 @@ function mountAudioUI(engine, prefsStore) {
           <span class="pref-title" data-i18n="prefVfxTitle">演出の強さ</span>
           <span class="pref-desc" data-i18n="prefVfxDesc">破片・火花・画面揺れ・リザルト演出の強さを選びます</span>
         </div>
-        <div class="pref-segment pref-vfx-segment" role="group" aria-label="Visual Effects">
+        <div class="pref-segment pref-vfx-segment" role="group" data-i18n-aria="ariaSetVfx" aria-label="演出の強さ">
           <button type="button" data-pref-vfx="full" data-i18n="vfxFull" aria-pressed="true">標準</button>
           <button type="button" data-pref-vfx="reduced" data-i18n="vfxReduced" aria-pressed="false">ひかえめ</button>
           <button type="button" data-pref-vfx="off" data-i18n="vfxOff" aria-pressed="false">オフ</button>
@@ -1963,6 +1963,9 @@ function mountAudioUI(engine, prefsStore) {
     subtitle.textContent = t("settingsSubtitle");
     for (const el of container.querySelectorAll("[data-i18n]")) {
       el.textContent = t(el.dataset.i18n);
+    }
+    for (const el of container.querySelectorAll("[data-i18n-aria]")) {
+      el.setAttribute("aria-label", t(el.dataset.i18nAria));
     }
     closeBtn.textContent = openedFromInGame ? t("close") : t("returnToTitle");
     const menuBtn = document.getElementById("menu-audio-options");

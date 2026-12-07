@@ -29,6 +29,25 @@ function saveLang(lang) {
   }
 }
 
+function fmtHighPair(top, limit) {
+  const limNum = Number(limit.toFixed(2));
+  let topNum = Number(top.toFixed(2));
+  if (top > limit && topNum <= limNum) {
+    topNum = Math.ceil(top * 100) / 100;
+    if (topNum <= limNum) topNum = Number((limNum + 0.01).toFixed(2));
+  }
+  return [topNum.toFixed(2), limNum.toFixed(2)];
+}
+
+function fmtDamageVal(d, tol) {
+  if (!d) return "0.0";
+  if (d > 0 && d < 0.1) return Math.max(0.01, Math.ceil(d * 100) / 100).toFixed(2);
+  if (tol > 0 && d > tol && Number(d.toFixed(1)) <= tol) {
+    return Math.max(Math.ceil(d * 100) / 100, tol + 0.01).toFixed(2);
+  }
+  return d.toFixed(1);
+}
+
 // ---------------------------------------------------------------------------
 // Story Scripts (8 Episodes — translated as cohesive banter scenes)
 // ---------------------------------------------------------------------------
@@ -387,7 +406,7 @@ const QUICK_GUIDES = {
   ja: {
     cut: {
       place: (label) => `ミキ「まずは輪で光る${label}に置いてみて。」`,
-      run: "ゲンさん「これで切断機を1点置いたで。ほかの支えも見て、準備ができたら解体開始や！」",
+      run: "ゲンさん「切断機を1点置いたで！ ほかにも床を支える柱や接合部を見て、準備ができたら解体開始や！」",
     },
     weight: {
       place: (label) => `ミキ「輪で光る${label}に置いてみて。下の支えに重さがかかるよ。」`,
@@ -417,14 +436,14 @@ const QUICK_GUIDES = {
   en: {
     cut: {
       place: (label) => `Miki: "Try placing it on the glowing ring at ${label} first."`,
-      run: 'Gen-san: "That\'s one cutter set! Check the other supports, and hit Demolish when you\'re ready!"',
+      run: 'Gen-san: "That\'s one cutter set! Check which other columns and joints hold up the floors, then hit Demolish when you\'re ready!"',
     },
     weight: {
       place: (label) => `Miki: "Place it on the glowing ring at ${label}. That'll load the supports underneath."`,
       run: 'Gen-san: "Time to put some real weight on that floor! Finish placing your gear and hit Demolish!"',
     },
     wire: {
-      place: (label) => `Miki: "Next, pick ${label}. It'll pull right toward your ground anchor."`,
+      place: (label) => `Miki: "Next, pick ${label}. It'll pull toward your ground anchor."`,
       run: 'Gen-san: "Keep an eye on which way that cable pulls! Set any other gear and hit Demolish!"',
     },
     pad: {
@@ -432,7 +451,7 @@ const QUICK_GUIDES = {
       run: 'Gen-san: "Gotta think ahead to where stuff lands, huh? Ready up the rest and hit Demolish!"',
     },
     jack: {
-      place: (label) => `Miki: "Now pick ${label} right above it. That'll push it up from below."`,
+      place: (label) => `Miki: "Now pick ${label} directly above it. That'll push it up from below."`,
       run: 'Gen-san: "Watch which side lifts first! Once your setup looks good, hit Demolish!"',
     },
     blast: {
@@ -458,14 +477,16 @@ const STAGES = {
       location: "難波・現場 01",
       brief: "古い木造の家を片づけてほしいんや。まずは切断機を使ってみてな。",
       hints: [
-        "切断機を選ぶと、切れる接合部が光ります。90%に届かなかったら、結果の「解体率に入らなかった建材」を見てみましょう。",
-        "切る場所が違うと、支えられなくなる建材も変わります。",
+        "切断機を選ぶと、切れる接合部が光ります。まずは地面とつながる1階の柱と、上の床を支える接合部を観察してみましょう。",
+        "現場の点線（解体基準）より上に残った建材や、地面とつながったままの柱は解体率に入りません。",
+        "目標に届かなかったら、結果の「解体率に入らなかった建材」をクリックすると、残った場所を現場上で確認できます。",
       ],
       client: {
         name: "ご近所の依頼主",
         quote: "古い木造のおうち、きれいに片づけてもらえるかしら？ まずは切断機を使ってみてちょうだいね。",
         pass: "まあ助かったわぁ。これで庭先もすっきりするわね、ありがとう。",
         fail: "あらら、まだ少し残っちゃったわね。もう一回ゆっくり試してみてちょうだい。",
+        failTimeout: "あら、時間までに瓦礫が落ち着かなかったみたいね。崩し方を少し変えて、もう一回試してみてちょうだい。",
         excellent: "まあお見事！ 手際もよくてお財布にも優しいなんて、ご近所にも勧めておくわね。",
       },
       assets: {},
@@ -483,6 +504,8 @@ const STAGES = {
         quote: "いいか、一円でも出費は抑えろよ。空き家の右と左、どっちの床に重りを載せるかよーく計算しな。",
         pass: "ふむ……まあ予算内に収まったか。このくらいなら払ってやらんでもない。",
         fail: "おいおい、無駄金を使わせる気か？ もっと安上がりなやり方を考え直せ。",
+        failRate: "おいおい、まだ空き家が中途半端に残ってるじゃないか。重りの載せ場所と切る位置を見直せ。",
+        failTimeout: "時間までに崩れ切らんとは困るな。もっと手際よく静まる崩し方を考え直せ。",
         excellent: "ほう！ こんなに安く、しかも綺麗に片づけるとはな。見直したぞ！",
       },
       assets: {},
@@ -500,6 +523,7 @@ const STAGES = {
         quote: "何度も増築した頑丈な古民家だ。中央に斜めの支えが一本通っているぞ、甘く見るなよ。",
         pass: "ほう、よく崩したな。昔の大工仕事も、お前さんの手にかかれば見事なもんだ。",
         fail: "ほれ見ろ、そう簡単には落ちんだろう。柱と斜材の組み方をよく見直すんだな。",
+        failTimeout: "時間までに瓦礫が落ち着かんかったな。崩れ方を整えて、もう一度挑んでみろ。",
         excellent: "見事だ……！ 骨組みを読み切った腕前、本物の職人の仕事だな。",
       },
       assets: {},
@@ -517,6 +541,8 @@ const STAGES = {
         quote: "左のお隣だけは絶対に、絶対に傷つけないでくださいっ！ ワイヤーで引く場所、くれぐれも慎重にお願いします……！",
         pass: "はぁ……よかったぁ！ 左の家、無傷ですね！ これで苦情が来ずに済みます……！",
         fail: "ひぃっ、これじゃお隣さんに顔向けできません！ もう一度、反対側へ倒す段取りをお願いします！",
+        failRate: "お隣は無事みたいでホッとしました……！ でも、うちの建物がまだ残っているようです。もう少し解体率を上げてもらえますか？",
+        failTimeout: "お隣は無事でしたが、時間内に瓦礫が静まり切りませんでした……！ 崩れ方を少し調整してもらえますか？",
         excellent: "すごいです、かすり傷ひとつない……！ 本当にありがとうございました、これでぐっすり眠れます！",
       },
       assets: { "left-house": "左隣の住宅" },
@@ -534,6 +560,8 @@ const STAGES = {
         quote: "路地にうちの名物看板が立ってんねん！ 看板には絶対当てんと、古い店だけスカッと片づけてや！",
         pass: "よっしゃー！ 看板バッチリ無傷やんか！ あんたら、ええ仕事するなあ！",
         fail: "ちょ、ちょっと！ 名物看板にぶつかったら商店街の大騒ぎやで！ もういっぺんやり直しや！",
+        failRate: "看板は無傷で助かったわ！ せやけど店の方がまだ残っとるで、もうひと踏ん張り片づけてや！",
+        failTimeout: "看板は無事やったけど、時間までに現場が落ち着かんかったな！ 崩し方ちょっと変えてもっかい頼むで！",
         excellent: "最高やんかー！ 看板ピカピカのまま更地やで！ 今度うちでたこ焼きおごったるわ！",
       },
       assets: { sign: "商店街の看板" },
@@ -551,6 +579,8 @@ const STAGES = {
         quote: "両隣とも営業中です。背の高い側をどこへ落とすか、先に段取りを組んでから取りかかってください。",
         pass: "両隣とも営業に支障なし、確認しました。的確な仕事ぶりです。",
         fail: "これでは近隣の営業に差し支えます。倒壊方向を再計算してください。",
+        failRate: "両隣への被害はありませんが、解体率が基準に届いていません。残った建材を確認し、やり直してください。",
+        failTimeout: "両隣は無事ですが、作業時間内に現場が静止しませんでした。配置を見直してください。",
         excellent: "お見事です。あの狭い敷地で完璧な制御……評判どおりの腕前ですね。",
       },
       assets: { "left-house": "左隣の住宅", "right-house": "右隣の住宅" },
@@ -568,6 +598,8 @@ const STAGES = {
         quote: "建物は好きに解体して構いません。ですが、中の金庫だけはどうか損傷を軽く抑えていただきたいのです……。",
         pass: "おお、金庫は無事に回収できましたな。胸をなで下ろしましたよ、感謝いたします。",
         fail: "ああっ、いけない……その衝撃では金庫が保ちません。受け止め方をもう一度ご検討ください。",
+        failRate: "金庫は無事なようですが、まだ建物の方が片づき切っていないようですな。残った建材をご確認いただけますか。",
+        failTimeout: "金庫の傷は抑えられたようですが、時間までに現場の動きが止まりませんでしたな。配置を少し整えてもう一度お願いいたします。",
         excellent: "なんと、傷ひとつなく……！ 素晴らしい配慮です、あなた方に託して本当によかった。",
       },
       assets: { safe: "金庫" },
@@ -585,6 +617,8 @@ const STAGES = {
         quote: "奥の保管箱はワシが持ち帰るんでね。ジャッキで下からぐいっと押したら、どない傾くか試してみなはれ。フフッ。",
         pass: "おっ、なかなかやるやないか。箱もちゃんと回収できたし、上出来や。",
         fail: "おいおい、大事な箱を雑に扱わんといてや。もうちょっと器用にやってくれへんか？",
+        failRate: "箱の方は無事やけど、倉庫がまだ残っとるがな。もうちょいスッキリ片づけてくれへんか？",
+        failTimeout: "箱は守れたみたいやけど、時間内に瓦礫が落ち着かんかったな。段取りを少し変えてもっかい頼むで。",
         excellent: "ほぉ〜、お見事！ 傷ひとつ付けんとは大した腕や。中身のことは……まあ、聞かんときなはれ。",
       },
       assets: { box: "保管箱" },
@@ -602,6 +636,8 @@ const STAGES = {
         quote: "右の作業台にある大型機械は、まだまだ現役で使うねん。そいつを傷つけんと工場だけキレイに解体せえ！",
         pass: "おう、機械は無事か！ 上等や、これで次の工場でもすぐ動かせるわ。",
         fail: "アホか、そいつ壊したら仕事にならんねん！ 範囲と段取り、もう一回練り直せ！",
+        failRate: "おう、機械は守れとるやないか！ ただ工場がまだ残っとるぞ、最後までキレイに片づけろ！",
+        failTimeout: "機械は無事やけど、時間内に現場が静まり切らんかったな！ 崩れ方を調整してもっかいや！",
         excellent: "ガハハ、やるやんけ！ 機械はピンピン、工場は更地や。あんたら本物の現場屋やな！",
       },
       assets: { machine: "大型機械" },
@@ -619,6 +655,7 @@ const STAGES = {
         quote: "上の階ほど床面積が小さくなる構造です。階を切り替えながら、柱と支えのつながりをよく確認してください。",
         pass: "全フロアの解体を確認しました。丁寧な作業、ありがとうございます。",
         fail: "まだ上層や柱に残りがあるようです。各階をもう一度点検してください。",
+        failTimeout: "作業時間内に瓦礫が完全に静止しませんでした。崩れ方が落ち着くよう、配置を見直してください。",
         excellent: "隅々まで完璧な解体です。この規模のマンションをこれほど綺麗に……立派なお仕事でした。",
       },
       assets: {},
@@ -636,6 +673,7 @@ const STAGES = {
         quote: "見ての通り、横にデカい立体駐車場だ！ 柱がぎっしりあるからな、片側だけ崩しても終わらんぞ！",
         pass: "ハハッ、スッキリ全部いったな！ さすがプロだ、助かったぜ！",
         fail: "おっと、まだ端っこの柱が踏ん張ってるぞ！ 左右ぜんぶ見回してもう一回いこうぜ！",
+        failTimeout: "おっと、時間内に瓦礫が落ち着き切らなかったな！ もう少し早く静まる配置でリベンジだ！",
         excellent: "うおおっ、完璧に更地じゃねえか！ あの頑丈な駐車場を一発で片づけるとは最高だぜ！",
       },
       assets: {},
@@ -653,6 +691,8 @@ const STAGES = {
         quote: "ご覧のとおり右に張り出したお屋敷ですの。塀の向こうのお隣様に、くれぐれもご迷惑をかけないようになさいませ。",
         pass: "まあ、お隣様も無事のようですわね。合格点を差し上げましょう。",
         fail: "あら、これではご近所への体面が立ちませんわ。もっと繊細におやりなさいな。",
+        failRate: "お隣様へのご迷惑はなかったようですわね。ただ、お屋敷がまだ残っておりますわ。最後まで綺麗に片づけてくださいませ。",
+        failTimeout: "お隣様は無事でしたけれど、お時間までに現場が落ち着きませんでしたわね。もう一度段取りを整えてくださいませ。",
         excellent: "見事な手際ですこと！ 噂どおりの確かな腕前ですわね、お見それしましたわ。",
       },
       assets: { "right-house": "庭の隣家" },
@@ -670,6 +710,7 @@ const STAGES = {
         quote: "夜中になると床がギシギシ鳴る屋敷でしてね……。斜めに通った梁のつながりも、よく見てから手を着けなされ……。",
         pass: "ふふ……ようやく屋敷も静かになりましたな。これで夜も安らかでしょう……。",
         fail: "おや、まだ何かが残っておるようですな……。斜めの支えを見落としてはいませんかな？",
+        failTimeout: "おや……時間になっても、まだどこかが揺れておるようですな。落ち着いて崩れる段取りをもう一度……。",
         excellent: "お見事……。頑固な屋敷も綺麗さっぱり成仏しましたな。ふふふ……。",
       },
       assets: {},
@@ -687,6 +728,8 @@ const STAGES = {
         quote: "隣の事務所と内部のサーバー、両方を確実に守ってくれ。お前たちの会社の看板がかかった仕事だ。",
         pass: "よし、内外とも基準をクリアしたな。見込んだとおりの腕前だ。",
         fail: "この結果では引き渡せん。保護対象のどちらに負荷がかかったか確認し、やり直してくれ。",
+        failRate: "事務所とサーバーは守り切ったが、解体率が基準に達していない。残った建材を確認してやり直してくれ。",
+        failTimeout: "保護対象に問題はないが、制限時間内に現場が静止しなかった。崩れ方を調整して再挑戦してくれ。",
         excellent: "非の打ち所がない仕上がりだ。これなら最後の大型案件も安心して任せられる。",
       },
       assets: { office: "隣の事務所", server: "サーバー" },
@@ -704,6 +747,8 @@ const STAGES = {
         quote: "難波の八階建て高層ビルだ。通り沿いの建物を傷つけず、1階脇の管理端末も守り抜いて、最後まで仕事を決めよう。",
         pass: "見事やり遂げたな。難波の一等地でこの仕事ぶり……お前たちに任せて正解だった。",
         fail: "惜しいな。八階建ては甘くないが、ここまで来たお前たちなら必ず解ける。もう一度挑んでくれ。",
+        failRate: "通りも端末も無事だが、まだ解体率が基準に届いていない。残った構造を確認して、最後を決め切ってくれ。",
+        failTimeout: "保護対象は守り抜いたが、制限時間内に現場が静止し切らなかった。崩れ方を整えて、もう一度挑んでくれ。",
         excellent: "完璧だ……！ 通りも端末も無傷でこの解体精度、文句なしに難波一の解体業者だ。",
       },
       assets: { street: "通り沿いの建物", terminal: "管理端末" },
@@ -716,14 +761,16 @@ const STAGES = {
       location: "Namba · Site 01",
       brief: "I need this old wooden house cleared out, dear. Try starting with the cutter first.",
       hints: [
-        "Select the Cutter to highlight severable joints. If you fall short of 90%, check 'Uncounted Members' in the results.",
-        "Cutting different joints changes which parts lose their support.",
+        "Select the Cutter to highlight severable joints. Start by tracing the ground-floor columns and the joints holding up the upper floor.",
+        "Any beam left above the dashed clearance line—or any column still tied to the ground—won't count toward your Demolition Rate.",
+        "If you fall short, click any item under 'Uncounted Members' in the results to highlight where it stayed up on the site.",
       ],
       client: {
         name: "Neighborhood Client",
         quote: "Could you clear out this old wooden house for me, dear? Try starting with the cutter first.",
         pass: "Oh, bless you! The yard looks so open and tidy now. Thank you kindly!",
         fail: "Oh my, a bit of it is still standing. Take your time and give it another try, dear.",
+        failTimeout: "Oh dear, the rubble hadn't quite finished settling before time ran out. Try tweaking your cuts a little.",
         excellent: "My goodness, how tidy—and gentle on my purse too! I'll be sure to tell the whole block about you!",
       },
       assets: {},
@@ -741,6 +788,8 @@ const STAGES = {
         quote: "Keep every last yen in check, got it? Left floor or right floor—calculate carefully where you drop that weight.",
         pass: "Hmph... Came in under budget, I suppose. Fine, I'll pay what we agreed.",
         fail: "Hey! Trying to bleed my wallet dry? Go back and figure out a cheaper plan!",
+        failRate: "Hey, half the house is still standing! Rethink where you put that weight and those cuts.",
+        failTimeout: "Running out of time before the rubble settles? Find a cleaner way to drop it!",
         excellent: "Well, well! Spotless work AND money left over? Maybe you're worth your salt after all!",
       },
       assets: {},
@@ -758,6 +807,7 @@ const STAGES = {
         quote: "This old house was built to last and added onto twice. There's a diagonal brace running right through the middle—don't take it lightly.",
         pass: "Hmph, brought it down clean. Fine craftsmanship—even against old-school joinery.",
         fail: "See? Told you it wouldn't budge easily. Study how the posts and braces tie together.",
+        failTimeout: "The wreckage didn't settle before the clock ran out. Adjust the collapse and try again.",
         excellent: "Magnificent... You read every joint in the frame. That's the work of a true craftsman.",
       },
       assets: {},
@@ -775,6 +825,8 @@ const STAGES = {
         quote: "Please, whatever you do, do NOT scratch the house on the left! Be super careful where you hook that wire...!",
         pass: "Phew... Thank goodness! Not a mark on the left house! I won't be getting chewed out tonight!",
         fail: "Eek! I can't face the neighbors like this! Please rethink the pull direction and try again!",
+        failRate: "Phew, the neighbor's house is safe... but too much of my building is still up! Could you clear a bit more of it?",
+        failTimeout: "The neighbor's house is untouched, thank goodness—but the rubble didn't settle in time! Could you adjust the setup slightly?",
         excellent: "Incredible—not a single scratch! Thank you so much, I can finally sleep tonight!",
       },
       assets: { "left-house": "Left Neighbor" },
@@ -792,6 +844,8 @@ const STAGES = {
         quote: "Our famous alley sign is right there! Clear out the old shop and don't lay a scratch on that sign, alright?!",
         pass: "Yes!! Our sign came through without a dent! You folks sure know your stuff!",
         fail: "Hey, hey! Hit our landmark sign and the whole arcade will riot! Give it another go!",
+        failRate: "Hey, the sign's spotless—nice! Just gotta knock down the rest of the old shop now!",
+        failTimeout: "The sign's fine, but the rubble didn't settle before time ran out! Tweak the setup and run it again!",
         excellent: "Unbelievable! Not a speck of dust on the sign—next round of takoyaki's on me!",
       },
       assets: { sign: "Arcade Sign" },
@@ -809,6 +863,8 @@ const STAGES = {
         quote: "Both neighbors are open for business. Plan where the taller side will drop before you touch a thing.",
         pass: "Zero disruption to either neighbor. Verified. Clean, dependable work.",
         fail: "This won't do—both shops have customers inside. Recalculate your collapse path.",
+        failRate: "Both neighbors are intact, but the Demolition Rate is still short of spec. Check what remained standing and try again.",
+        failTimeout: "Both neighbors are safe, yet the debris failed to settle within the time limit. Adjust your setup.",
         excellent: "Textbook control in a razor-thin lot. Looks like your new reputation is well earned.",
       },
       assets: { "left-house": "Left Neighbor", "right-house": "Right Neighbor" },
@@ -826,6 +882,8 @@ const STAGES = {
         quote: "Demolish the house however you wish—just please, keep damage to the safe inside to a bare minimum...",
         pass: "Ah, the safe was recovered intact! What a tremendous relief. My sincerest thanks.",
         fail: "Oh dear... The safe cannot withstand a jolt like that. Please reconsider how to cushion the fall.",
+        failRate: "The safe appears unharmed, yet too much of the house remains standing. Please check the uncounted pieces.",
+        failTimeout: "The safe seems alright, though the site did not settle before time ran out. Please refine the setup and try once more.",
         excellent: "Not a single blemish...! Remarkable care. I am truly glad I entrusted this to your crew.",
       },
       assets: { safe: "Safe" },
@@ -843,6 +901,8 @@ const STAGES = {
         quote: "That crate in the back is coming home with me. Push up from underneath with a jack and see how she tips, heh.",
         pass: "Not bad at all! Crate's safe and sound—nicely played.",
         fail: "Whoa there, easy with my precious cargo! Show a little finesse next try, yeah?",
+        failRate: "Crate looks fine, sure—but the warehouse is still half up! Finish flattening the place, yeah?",
+        failTimeout: "Crate's safe, though the rubble never settled in time. Adjust your setup and give it another shot.",
         excellent: "Ho-ho, spotless! Not a scratch on it. As for what's inside... let's keep that between us, shall we?",
       },
       assets: { box: "Storage Crate" },
@@ -860,6 +920,8 @@ const STAGES = {
         quote: "That heavy rig on the right platform? Still got years left in her! Keep it in one piece and flatten the factory!",
         pass: "Ha! Rig's still solid! Good work—we'll have her humming in the new shop tomorrow.",
         fail: "Are you nuts?! Wreck that rig and I'm out of business! Check your blast radius and try again!",
+        failRate: "Good job keeping the rig safe—now finish leveling the rest of the factory!",
+        failTimeout: "Rig came through fine, but the site didn't settle before the buzzer! Tweak the collapse and run it again!",
         excellent: "Bahaha, now that's what I call skill! Rig's mint, factory's flat—you're real pros!",
       },
       assets: { machine: "Heavy Machine" },
@@ -877,6 +939,7 @@ const STAGES = {
         quote: "Each upper floor tapers in narrower than the last. Switch floor views and carefully trace how the supports connect.",
         pass: "All five floors cleared as scheduled. Thank you for the methodical work.",
         fail: "Some upper framing and columns remain standing. Please inspect each floor once more.",
+        failTimeout: "Debris was still shifting when the time limit expired. Please adjust the collapse so it settles sooner.",
         excellent: "Immaculate from top to bottom. Bringing down an apartment block this cleanly is truly impressive.",
       },
       assets: {},
@@ -894,6 +957,7 @@ const STAGES = {
         quote: "Big wide parking deck, loaded with pillars! Dropping just one side won't finish this beast!",
         pass: "Haha! Down she goes, end to end! Real pros—appreciate it!",
         fail: "Whoa, looks like the far pillars are still hanging tough! Pan across and give it another swing!",
+        failTimeout: "Whoa, the rubble didn't finish settling before time ran out! Adjust the drop and take another swing!",
         excellent: "Woooah, flat as a pancake! Taking out this monster so cleanly—you guys rock!",
       },
       assets: {},
@@ -911,6 +975,8 @@ const STAGES = {
         quote: "As you can see, the estate overhangs sharply to the right. Kindly ensure nothing crosses my neighbor's garden wall.",
         pass: "Well, the neighbors remain undisturbed. Passing marks, I suppose.",
         fail: "Good heavens—think of the scandal! Do try a more delicate touch next time.",
+        failRate: "At least the neighbors were spared, though too much of the estate remains upright. Kindly finish the job properly.",
+        failTimeout: "The neighbors are undisturbed, yet the grounds failed to settle in time. Please refine your approach.",
         excellent: "Exquisite precision! The rumors of your skill were no exaggeration. Consider me impressed.",
       },
       assets: { "right-house": "Garden Neighbor" },
@@ -928,6 +994,7 @@ const STAGES = {
         quote: "The floorboards creak all by themselves at midnight here... Best study those diagonal beams before you start...",
         pass: "Heh heh... The old manor is finally quiet. Peaceful nights ahead at last...",
         fail: "Oh my... Something still clings to this place. Did you overlook a diagonal brace?",
+        failTimeout: "Oh my... Even as time ran out, something was still stirring in the rubble. Try a steadier collapse...",
         excellent: "Splendid... Even this stubborn old house has finally been laid to rest. Heh heh heh...",
       },
       assets: {},
@@ -945,6 +1012,8 @@ const STAGES = {
         quote: "Protect both the neighboring office and the server inside. Your company's reputation is riding on this job.",
         pass: "Solid. Both interior and exterior cleared spec. Just the craftsmanship I expected.",
         fail: "I can't sign off on this. Review which target took the load and rework your plan.",
+        failRate: "Both the office and server came through intact, but the Demolition Rate is still short of spec. Check what's left standing and run it back.",
+        failTimeout: "Both protected targets held up, yet the site didn't settle before the deadline. Refine the collapse and try again.",
         excellent: "Flawless execution. After seeing that, I have zero doubts handing you the main Namba tower.",
       },
       assets: { office: "Next-Door Office", server: "Server" },
@@ -962,6 +1031,8 @@ const STAGES = {
         quote: "An eight-story Namba high-rise. Keep the streetfront untouched, protect the ground-floor terminal, and bring this one home.",
         pass: "You pulled it off. Right in the heart of Namba, too—picking your crew was the right call.",
         fail: "Close. Eight stories don't forgive mistakes, but if anyone can crack it, it's your team. Run it back.",
+        failRate: "Streetfront and terminal are both safe, but the Demolition Rate is still short. Check the remaining structure and finish strong.",
+        failTimeout: "Protected targets held up fine, though the debris didn't settle before time expired. Tighten the collapse and run it back.",
         excellent: "Perfection. Streetfront spotless, terminal intact—hands down, the #1 demolition crew in Namba.",
       },
       assets: { street: "Streetfront Bldg.", terminal: "Control Terminal" },
@@ -1195,7 +1266,7 @@ const UI = {
     sceneAfter: "解体後の現場",
     adviceSafeHit: "落ちた先を確認し、受け止める位置を見直せます。",
     adviceNeighborHit: "当たった側を確認し、引く方向を変えられます。",
-    assetDamageTol: (d, tol) => ` · 損傷 ${d.toFixed(1)} / 許容 ${tol}点`,
+    assetDamageTol: (d, tol) => ` · 損傷 ${fmtDamageVal(d, tol)} / 許容 ${tol}点`,
     assetDamageOver: " · 許容外",
     assetDamageOk: " · 条件内",
     bonusPass: "達成",
@@ -1209,8 +1280,14 @@ const UI = {
     resSummary: (stars, best, isVerify) =>
       `今回 ${stars ? `★${stars}` : "未達成"} ／ 最高 ${best ? `★${best}` : "記録なし"}${isVerify ? "（検証プレイ・保存なし）" : ""}`,
     uncountedSummary: (n) => `解体率に入らなかった建材（${n}点）`,
-    uncountedHigh: (top, limit) => `（上端 ${top.toFixed(1)}m ／ 基準 ${limit.toFixed(1)}m）`,
+    uncountedHigh: (top, limit) => {
+      const [tStr, lStr] = fmtHighPair(top, limit);
+      return `（上端 ${tStr}m ／ 基準 ${lStr}m）`;
+    },
+    uncountedFocus: (name, reason, highDetail) => `残った建材：${name}（${reason}）${highDetail}`,
     uncountedMore: (n) => `ほか ${n}点`,
+    stage1FailTip: "ミキ「1階だけ切っても、上階の床や梁がつながったままだと基準線より上に残ります。現場を確認して、どこが支えになっているか見てみましょう。」",
+    clearanceLine: (h) => `解体基準 ${h}m`,
     quietCheck: (q) => `静止確認 ${q.toFixed(2)} / 1.25秒`,
     lastMovingHeading: "最後に動いていた部材・道具",
     lastMovingItem: (name, sp, spin) => `${name}（移動 ${sp.toFixed(2)}m/s・回転 ${spin.toFixed(2)}rad/s）`,
@@ -1311,10 +1388,31 @@ const UI = {
     evNeighborHit: (source, target) => `${source}が${target}に当たった`,
     evNeighborFallback: (side) => `${side}の隣家`,
     evSafeHit: (target, source) => `${target}が${source}とぶつかった`,
-    advSupported: (sideOpt) => `${sideOpt ? `${sideOpt}の` : ""}支えが地面につながったままです。残った柱の周りを見てみましょう。`,
+    advSupported: (sideOpt) =>
+      `${sideOpt ? `${sideOpt}の` : ""}支えが地面につながったままです。下の「解体率に入らなかった建材」から残った柱の位置を確認できます。`,
     advOutside: (side) => `${side}に敷地を出た建材があります。倒れる方向を変えてみましょう。`,
-    advHigh: "低い位置まで落ちていない建材があります。つながった部分や、下に積もった建材を見てみましょう。",
+    advHigh: "解体基準（点線）より上に残った建材があります。下の項目をクリックすると、支え残しや積み上がりの場所を現場で確認できます。",
     advMoving: "まだ動いている建材があります。崩れ方を変えて、敷地内で早く静まる位置を探してみましょう。",
+
+    // Accessibility labels
+    ariaTitleScreen: "インチキ解体業者 タイトル画面",
+    altTitleArt: "インチキ解体業者",
+    ariaViewport: "解体現場",
+    ariaCanvas: "建物の立面断面図。道具を選ぶと設置位置が表示されます。",
+    ariaEquipLayer: "設置済みの道具",
+    ariaEquipMenu: "設置済み道具の操作",
+    ariaToolbox: "道具箱",
+    ariaMission: "依頼書",
+    ariaQuickGuide: "道具の操作ガイド",
+    ariaCameraControls: "カメラ操作",
+    ariaFloorControls: "階移動",
+    ariaFloorSelect: "移動する階",
+    ariaStoryPlayer: "ストーリー",
+    ariaSetLang: "言語設定",
+    ariaSetAudio: "サウンド設定",
+    ariaSetGameplay: "ゲームプレイ・表示設定",
+    ariaSetSpeed: "解体時の標準再生速度",
+    ariaSetVfx: "演出の強さ",
   },
 
   en: {
@@ -1334,9 +1432,9 @@ const UI = {
     close: "Close",
 
     // HUD & Toolbox
-    rateLabel: "Cleared",
-    rateTentative: "Live Clear",
-    rateFinal: "Final Clear",
+    rateLabel: "Demolition",
+    rateTentative: "Live Rate",
+    rateFinal: "Final Rate",
     budgetRemaining: "Budget",
     reset: "Reset",
     runStart: "Demolish",
@@ -1453,14 +1551,14 @@ const UI = {
     spentText: (used, max) => `Spent ${used} / Limit ${max}`,
     goalText: (goal, hasAssets) => `Goal ${goal}%+${hasAssets ? " · Protection Active" : ""}`,
     goalDevText: "Preview · 20F",
-    condRate: "Demolition",
+    condRate: "Demolition Rate",
     condRateVal: (goal) => `${goal}% or more`,
     condCost: "Cost",
     condCostVal: (max) => `Up to ${max}`,
     condTol: (tol) => (tol ? `Max dmg ${tol} pts` : "No damage"),
     starRulePlus: " + ★2 goal",
     starRuleCost: (v) => `Cost ≤ ${v}`,
-    starRuleRate: (v) => `Cleared ≥ ${v}%`,
+    starRuleRate: (v) => `Demolition ≥ ${v}%`,
     starRuleTools: (v) => `≤ ${v} tools`,
     starRuleUndamaged: "All protected intact",
     starRuleJoin: " · ",
@@ -1513,12 +1611,12 @@ const UI = {
     sceneAfter: "Aftermath",
     adviceSafeHit: "Check where it landed and adjust your cushion placement.",
     adviceNeighborHit: "Check which side took the hit and adjust the collapse direction.",
-    assetDamageTol: (d, tol) => ` · Dmg ${d.toFixed(1)} / ${tol} max`,
+    assetDamageTol: (d, tol) => ` · Dmg ${fmtDamageVal(d, tol)} / ${tol} max`,
     assetDamageOver: " · Over limit",
     assetDamageOk: " · Within limit",
-    bonusPass: "Cleared",
+    bonusPass: "Met",
     bonusFail: "Missed",
-    reasonStillStanding: (diff) => `Need ${diff}% more cleared to hit the goal.`,
+    reasonStillStanding: (diff) => `Demolition Rate is ${diff} percentage points short of the goal.`,
     reasonTimeout: "The site didn't settle before the time limit.",
     reasonAssetOver: (name) => `${name} took more damage than allowed.`,
     reasonSafeOver: "The safe took more damage than allowed.",
@@ -1527,8 +1625,14 @@ const UI = {
     resSummary: (stars, best, isVerify) =>
       `This run: ${stars ? `★${stars}` : "Failed"} / Best: ${best ? `★${best}` : "None"}${isVerify ? " (Test run · unsaved)" : ""}`,
     uncountedSummary: (n) => `Uncounted Members (${n})`,
-    uncountedHigh: (top, limit) => ` (top ${top.toFixed(1)}m / limit ${limit.toFixed(1)}m)`,
+    uncountedHigh: (top, limit) => {
+      const [tStr, lStr] = fmtHighPair(top, limit);
+      return ` (top ${tStr}m / limit ${lStr}m)`;
+    },
+    uncountedFocus: (name, reason, highDetail) => `Standing: ${name} (${reason})${highDetail}`,
     uncountedMore: (n) => `and ${n} more`,
+    stage1FailTip: 'Miki: "Even if you cut the ground floor, upper beams that stay linked together can remain above the clearance line. Inspect the site to see what\'s still holding them up."',
+    clearanceLine: (h) => `CLEARANCE ${h}m`,
     quietCheck: (q) => `Settling check: ${q.toFixed(2)} / 1.25s`,
     lastMovingHeading: "Still moving at timeout",
     lastMovingItem: (name, sp, spin) => `${name} (${sp.toFixed(2)} m/s · ${spin.toFixed(2)} rad/s)`,
@@ -1630,10 +1734,30 @@ const UI = {
     evNeighborFallback: (side) => `${side} neighbor`,
     evSafeHit: (target, source) => `${target} struck by ${source}`,
     advSupported: (sideOpt) =>
-      `${sideOpt ? `A ${sideOpt} support is` : "Supports are"} still anchored to the ground. Check around the standing columns.`,
+      `${sideOpt ? `A ${sideOpt} support is` : "Supports are"} still anchored to the ground. Click an item under 'Uncounted Members' below to spot the standing columns.`,
     advOutside: (side) => `Debris fell outside the lot on the ${side}. Try steering the collapse the other way.`,
-    advHigh: "Some debris stayed above clearance height. Check connected pieces or stacked piles below.",
+    advHigh: "Some debris stayed above the dashed clearance line. Click an item under 'Uncounted Members' below to check what kept it propped up.",
     advMoving: "Debris was still moving at timeout. Adjust the collapse so pieces settle inside the lot sooner.",
+
+    // Accessibility labels
+    ariaTitleScreen: "WRECK WORKS Title Screen",
+    altTitleArt: "WRECK WORKS — Totally Legit Demolition Co.",
+    ariaViewport: "Demolition Site",
+    ariaCanvas: "Building cross-section view. Select a tool to show placement markers.",
+    ariaEquipLayer: "Placed Tools",
+    ariaEquipMenu: "Placed Tool Actions",
+    ariaToolbox: "Toolbox",
+    ariaMission: "Work Order",
+    ariaQuickGuide: "Tool Quick Guide",
+    ariaCameraControls: "Camera Controls",
+    ariaFloorControls: "Floor Navigation",
+    ariaFloorSelect: "Jump to Floor",
+    ariaStoryPlayer: "Story",
+    ariaSetLang: "Language Settings",
+    ariaSetAudio: "Audio Settings",
+    ariaSetGameplay: "Gameplay and Display Settings",
+    ariaSetSpeed: "Default Playback Speed",
+    ariaSetVfx: "Visual Effects",
   },
 };
 
@@ -1995,6 +2119,25 @@ class GameI18n {
     // Menu logo alt
     const menuLogo = document.getElementById("menu-logo");
     if (menuLogo) menuLogo.alt = u.pageTitle;
+
+    // Accessibility attributes across static landmarks & controls
+    const setAttr = (sel, attr, val) => {
+      const el = document.querySelector(sel);
+      if (el && val) el.setAttribute(attr, val);
+    };
+    setAttr("#title-screen", "aria-label", u.ariaTitleScreen);
+    setAttr("#title-screen .title-art img", "alt", u.altTitleArt);
+    setAttr("section.viewport", "aria-label", u.ariaViewport);
+    setAttr("canvas#scene", "aria-label", u.ariaCanvas);
+    setAttr("#equipment-layer", "aria-label", u.ariaEquipLayer);
+    setAttr("#equipment-menu", "aria-label", u.ariaEquipMenu);
+    setAttr("aside.toolbox", "aria-label", u.ariaToolbox);
+    setAttr("aside#mission", "aria-label", u.ariaMission);
+    setAttr("aside#quick-guide", "aria-label", u.ariaQuickGuide);
+    setAttr(".camera-controls", "aria-label", u.ariaCameraControls);
+    setAttr("#floor-controls", "aria-label", u.ariaFloorControls);
+    setAttr("#floor-select", "aria-label", u.ariaFloorSelect);
+    setAttr("#story-player", "aria-label", u.ariaStoryPlayer);
   }
 }
 
