@@ -1413,6 +1413,7 @@ const UI = {
     ariaSetGameplay: "ゲームプレイ・表示設定",
     ariaSetSpeed: "解体時の標準再生速度",
     ariaSetVfx: "演出の強さ",
+    orientationHint: "横画面でのプレイをおすすめします",
   },
 
   en: {
@@ -1759,6 +1760,7 @@ const UI = {
     ariaSetGameplay: "Gameplay and Display Settings",
     ariaSetSpeed: "Default Playback Speed",
     ariaSetVfx: "Visual Effects",
+    orientationHint: "Landscape orientation is recommended",
   },
 };
 
@@ -2139,6 +2141,7 @@ class GameI18n {
     setAttr("#floor-controls", "aria-label", u.ariaFloorControls);
     setAttr("#floor-select", "aria-label", u.ariaFloorSelect);
     setAttr("#story-player", "aria-label", u.ariaStoryPlayer);
+    setText("#orientation-hint", u.orientationHint);
   }
 }
 

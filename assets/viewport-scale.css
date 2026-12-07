@@ -1,0 +1,440 @@
+/* インチキ解体業者 / WRECK WORKS
+ * Uniform All-Device Stage Scaling Layer
+ * Canonical PC Reference Resolution: 1280 x 720 (Aspect Ratio 16:9)
+ *
+ * Keeps the exact PC layout, proportions, typography, HUD, dialogs, story,
+ * and effects identical across PC, tablet, and smartphone viewports by
+ * uniformly scaling the single 1280x720 stage inside the safe viewport area.
+ */
+
+:root {
+  --stage-w: 1280px;
+  --stage-h: 720px;
+  --stage-scale: 1;
+  --stage-cx: 50vw;
+  --stage-cy: 50vh;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #0d161b;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Outer letterbox backdrop synced to visualViewport */
+#stage-viewport {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #16262f 0%, #0d161b 100%);
+}
+
+/* Notch & system bar safe-area inset container */
+#stage-safe-box {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  right: env(safe-area-inset-right, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: env(safe-area-inset-left, 0px);
+  overflow: visible;
+}
+
+/* Unified 1280x720 logical game stage */
+#game-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 720px;
+  transform: translate(-50%, -50%) scale(var(--stage-scale));
+  transform-origin: center center;
+  overflow: hidden;
+  background: #192931;
+  box-shadow: 0 0 48px #00000099;
+}
+
+/* Subtle non-blocking portrait orientation hint placed strictly outside #game-stage */
+#orientation-hint {
+  position: fixed;
+  z-index: 3;
+  margin: 0;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #6b858d66;
+  background: #122129d9;
+  color: #cfe0dc;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* =========================================================================
+ * Lock all viewport-dependent units (vw/vh/dvh/vmin/vmax) & neutralize
+ * responsive breakpoint reflows so every device renders the exact 1280x720
+ * PC desktop layout and typography.
+ * ========================================================================= */
+
+#game {
+  --rail: 110px !important;
+  --panel: 269px !important;
+  --right: calc(var(--panel) + 20px) !important;
+  --hud: 66px !important;
+  --dock: 147px !important;
+  position: relative;
+  width: 1280px !important;
+  height: 720px !important;
+  overflow: hidden;
+}
+
+#game[data-mission="false"] {
+  --right: 12px !important;
+}
+
+html[data-lang="en"] #game {
+  --rail: 120px !important;
+}
+
+/* HUD exact 1280x720 PC layout (never wraps or collapses on narrow screens) */
+.hud {
+  flex-wrap: nowrap !important;
+  min-height: 66px !important;
+  padding: 8px 13px 8px 18px !important;
+  gap: 12px !important;
+  align-content: normal !important;
+}
+
+.identity {
+  flex: 0 1 auto !important;
+  flex-basis: auto !important;
+  min-width: 0;
+}
+
+.actions {
+  order: 0 !important;
+}
+
+.hud-data {
+  order: 0 !important;
+  flex: none !important;
+  gap: 9px !important;
+}
+
+h1 {
+  font-size: 25.6px !important;
+}
+
+html[data-lang="en"] .hud h1 {
+  font-size: 21.76px !important;
+}
+
+#job-number {
+  font-size: 13px !important;
+}
+
+#job-stars {
+  font-size: 16px !important;
+}
+
+.chip {
+  padding: 7px 11px !important;
+  gap: 11px !important;
+  font-size: 13px !important;
+  border-color: #8fa09c !important;
+}
+
+html[data-lang="en"] .chip {
+  font-size: 12px !important;
+  gap: 8px !important;
+  padding: 6px 9px !important;
+}
+
+.chip strong {
+  font-size: 20.48px !important;
+}
+
+.actions .button {
+  min-height: 39px !important;
+  padding: 5px 11px !important;
+  font-size: 14px !important;
+}
+
+.actions .button.primary {
+  min-width: 105px !important;
+}
+
+html[data-lang="en"] .actions .button {
+  font-size: 13px !important;
+  padding: 5px 9px !important;
+}
+
+/* Toolbox rail exact 1280x720 PC layout */
+.toolbox {
+  padding: 10px 8px !important;
+  gap: 9px !important;
+}
+
+.toolbox-actions button {
+  font-size: 12.8px !important;
+  padding: 3px !important;
+}
+
+html[data-lang="en"] .toolbox-actions button {
+  font-size: 11.78px !important;
+  padding: 3px 4px !important;
+}
+
+.tool {
+  min-height: 82.8px !important;
+  font-size: 14.08px !important;
+}
+
+.tool svg {
+  width: 30.08px !important;
+  height: 30.08px !important;
+}
+
+.tool kbd {
+  display: block !important;
+}
+
+.tool .price {
+  font-size: 13px !important;
+}
+
+.tool-group .tool {
+  min-height: 57.6px !important;
+}
+
+.tool-group .tool strong {
+  font-size: 12.16px !important;
+}
+
+html[data-lang="en"] .tool-group .tool strong {
+  font-size: 10.88px !important;
+}
+
+.tool-group .tool svg {
+  width: 23.04px !important;
+  height: 23.04px !important;
+}
+
+.tool-group .tool-top:has(.tool-art:not([hidden])) {
+  width: 46.08px !important;
+  height: 46.08px !important;
+}
+
+/* Sidebar & Mission exact 1280x720 PC layout */
+.sidebar {
+  z-index: 5 !important;
+}
+
+.mission-toggle {
+  min-height: 39px !important;
+  padding: 9px 10px !important;
+  font-size: 16px !important;
+}
+
+.mission-toggle-label {
+  padding-left: 10px !important;
+}
+
+#client-quote:has(#client-portrait:not([hidden])) {
+  grid-template-columns: 70.4px minmax(0, 1fr) !important;
+}
+
+/* Objective pill & Bottom UI exact 1280x720 PC layout */
+.objective {
+  max-width: none !important;
+  flex-wrap: nowrap !important;
+  font-size: 12px !important;
+}
+
+.bottom-ui {
+  display: flex !important;
+  align-items: end !important;
+  justify-content: space-between !important;
+  gap: 7px !important;
+}
+
+.bottom-ui:before {
+  height: 128px !important;
+}
+
+.scene-feedback {
+  max-width: 360px !important;
+  width: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  order: 0 !important;
+}
+
+.wheel-hint {
+  display: inline !important;
+}
+
+.dock button,
+.dock select {
+  padding: 3px 7px !important;
+  font-size: 13px !important;
+}
+
+html[data-lang="en"] .dock button,
+html[data-lang="en"] .dock select {
+  font-size: 12px !important;
+  padding: 3px 6px !important;
+}
+
+.camera-controls output {
+  font-size: 15px !important;
+}
+
+/* Result panel & stage-clipped dim backdrop */
+.result {
+  box-shadow: 0 0 0 1500px #1422287f !important;
+}
+
+html:not([data-vfx="off"]) .result.vfx-result-perfect {
+  box-shadow: 0 0 0 1500px #1422287f, 0 0 28px #f7be6455 !important;
+}
+
+/* Title screen locked inside #game-stage (1280x720) */
+#title-screen {
+  --title-gutter: 18px !important;
+  position: absolute !important;
+  inset: 0 !important;
+  width: 1280px !important;
+  height: 720px !important;
+}
+
+.title-art {
+  width: 1216px !important;
+  height: 684px !important;
+  border-radius: 16.2px !important;
+}
+
+/* VFX overlays clipped to #game-stage */
+.vfx-wipe,
+.vfx-confetti {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 1280px !important;
+  height: 720px !important;
+}
+
+@keyframes vfx-foil-fall {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg) scale(0.6);
+  }
+  15% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), 375px) rotate(var(--rot, 240deg)) scale(0.85);
+  }
+}
+
+/* =========================================================================
+ * Top-layer <dialog> uniform scaling
+ * Native showModal() promotes dialogs to the browser Top Layer (outside
+ * ancestor CSS transforms), so we apply the exact same stage center and
+ * uniform --stage-scale directly to each dialog.
+ * ========================================================================= */
+
+dialog:not(#story-player) {
+  position: fixed !important;
+  inset: auto !important;
+  left: var(--stage-cx) !important;
+  top: var(--stage-cy) !important;
+  margin: 0 !important;
+  transform: translate(-50%, -50%) scale(var(--stage-scale)) !important;
+  transform-origin: center center !important;
+  max-width: 550px !important;
+  max-height: 648px !important;
+  overflow: auto;
+}
+
+dialog.title-dialog {
+  width: 450px !important;
+  max-width: 450px !important;
+  max-height: 648px !important;
+}
+
+dialog#manual {
+  width: 550px !important;
+}
+
+dialog#new-game-dialog {
+  width: 480px !important;
+}
+
+/* Story player exact 1280x720 PC layout in Top Layer */
+#story-player {
+  position: fixed !important;
+  inset: auto !important;
+  left: var(--stage-cx) !important;
+  top: var(--stage-cy) !important;
+  width: 1280px !important;
+  height: 720px !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translate(-50%, -50%) scale(var(--stage-scale)) !important;
+  transform-origin: center center !important;
+  background: linear-gradient(#14262c99, #101c22a8 58%, #0e151cd9) !important;
+}
+
+#story-player::backdrop {
+  background: #0a1217b8 !important;
+}
+
+#story-player:has(#story-still:not([hidden])):before {
+  content: none !important;
+}
+
+#story-still {
+  position: absolute !important;
+  inset: 0 !important;
+  top: 0 !important;
+  width: 1280px !important;
+  height: 720px !important;
+  object-fit: cover !important;
+  object-position: center !important;
+}
+
+#story-skip {
+  top: 16px !important;
+  right: 16px !important;
+}
+
+.story-box {
+  bottom: 39.6px !important;
+  width: 1120px !important;
+  padding: 14.4px 32px !important;
+  gap: 36px !important;
+  min-height: 108px !important;
+  max-height: 302.4px !important;
+  font-size: 21px !important;
+}
+
+#story-next {
+  min-height: 44px !important;
+  padding-inline: 20.48px !important;
+}

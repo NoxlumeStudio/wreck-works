@@ -7,7 +7,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "echo \"Static site ready\"",
-    "lint": "node --check server.js && node --check assets/i18n.js && node --check assets/vfx-engine.js && node --check assets/audio-engine.js && node --check assets/index-UPn0x77Y.js"
+    "lint": "node --check server.js && node --check assets/viewport-scale.js && node --check assets/i18n.js && node --check assets/vfx-engine.js && node --check assets/audio-engine.js && node --check assets/index-UPn0x77Y.js"
   },
   "dependencies": {
     "express": "^5.3.0"

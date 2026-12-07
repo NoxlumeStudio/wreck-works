@@ -1077,7 +1077,7 @@ class GameVfxEngine {
       el.id = "vfx-wipe";
       el.className = "vfx-wipe";
       el.setAttribute("aria-hidden", "true");
-      document.body.append(el);
+      (document.getElementById("game-stage") || document.body).append(el);
     }
     el.dataset.kind = kind;
     this.pulseClass(el, "vfx-wipe-active");
@@ -1091,7 +1091,7 @@ class GameVfxEngine {
       host.id = "vfx-confetti";
       host.className = "vfx-confetti";
       host.setAttribute("aria-hidden", "true");
-      document.body.append(host);
+      (document.getElementById("game-stage") || document.body).append(host);
     }
     host.replaceChildren();
     const colors = ["#ffd37d", "#f7b35f", "#fff2cc", "#7bc9a6", "#e6964c"];
@@ -1151,9 +1151,8 @@ class GameVfxEngine {
         this.stopTitleAmbient();
         return;
       }
-      const rect = this.titleCanvas.getBoundingClientRect();
-      const w = Math.max(1, Math.round(rect.width));
-      const h = Math.max(1, Math.round(rect.height));
+      const w = Math.max(1, Math.round(this.titleCanvas.clientWidth || 1216));
+      const h = Math.max(1, Math.round(this.titleCanvas.clientHeight || 684));
       if (this.titleCanvas.width !== w || this.titleCanvas.height !== h) {
         this.titleCanvas.width = w;
         this.titleCanvas.height = h;

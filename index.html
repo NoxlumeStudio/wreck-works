@@ -2,19 +2,24 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17262e">
 <meta name="description" content="道具を置いて、崩し方を考える。全6章・15の現場に挑む2D物理解体パズル。">
 <title>インチキ解体業者</title>
-  <script type="module" src="./assets/i18n.js?v=4"></script>
+  <script type="module" src="./assets/viewport-scale.js?v=1"></script>
+  <script type="module" src="./assets/i18n.js?v=5"></script>
   <script type="module" src="./assets/audio-engine.js?v=6"></script>
-  <script type="module" src="./assets/vfx-engine.js?v=1"></script>
-  <script type="module" crossorigin src="./assets/index-UPn0x77Y.js?v=6"></script>
+  <script type="module" src="./assets/vfx-engine.js?v=2"></script>
+  <script type="module" crossorigin src="./assets/index-UPn0x77Y.js?v=7"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CI9WxX0R.css">
   <link rel="stylesheet" href="./assets/audio-ui.css?v=5">
   <link rel="stylesheet" href="./assets/vfx.css?v=1">
+  <link rel="stylesheet" href="./assets/viewport-scale.css?v=1">
 </head>
 <body>
+<div id="stage-viewport">
+<div id="stage-safe-box">
+<div id="game-stage">
 <section id="title-screen" role="dialog" aria-modal="true" aria-label="インチキ解体業者 タイトル画面">
   <div class="title-art">
     <img src="./game-art/title_bg-optimized.webp" alt="インチキ解体業者" width="1920" height="1080" fetchpriority="high">
@@ -150,5 +155,9 @@
     <button type="button" class="button primary" id="story-next">次へ</button>
   </div>
 </dialog>
+</div>
+</div>
+<p id="orientation-hint" aria-live="polite" hidden></p>
+</div>
 </body>
 </html>
