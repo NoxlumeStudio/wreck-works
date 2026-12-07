@@ -788,7 +788,7 @@ const STAGES = {
         quote: "Keep every last yen in check, got it? Left floor or right floor—calculate carefully where you drop that weight.",
         pass: "Hmph... Came in under budget, I suppose. Fine, I'll pay what we agreed.",
         fail: "Hey! Trying to bleed my wallet dry? Go back and figure out a cheaper plan!",
-        failRate: "Hey, half the house is still standing! Rethink where you put that weight and those cuts.",
+        failRate: "Hey, you left part of the house still standing! Rethink where you put that weight and those cuts.",
         failTimeout: "Running out of time before the rubble settles? Find a cleaner way to drop it!",
         excellent: "Well, well! Spotless work AND money left over? Maybe you're worth your salt after all!",
       },
@@ -1243,7 +1243,7 @@ const UI = {
 
     // Guide dynamic strings
     guideStep1: (total, toolName) => `1 / ${total}　${toolName}を選ぶ`,
-    guideStepFinal: (total) => `${total} / ${total}　解体開始`,
+    guideStepFinal: (total, isCut) => `${total} / ${total}　${isCut ? "残りの支えを確認して解体開始" : "解体開始"}`,
     guideStepAnchor: "2 / 4　地面の固定点を選ぶ",
     guideStepPlace: (step, total, isLink, isCut) =>
       `${step} / ${total}　${isLink ? "つなぐ建材を選ぶ" : isCut ? "接合部に配置する" : "現場に配置する"}`,
@@ -1564,8 +1564,8 @@ const UI = {
     starRuleJoin: " · ",
     lastRatingFail: "Last: Failed",
     lastRatingStars: (n) => `Last: ★${n}`,
-    bestStarsAria: (n) => `Best ${n} stars`,
-    starsAria: (n) => `${n} stars`,
+    bestStarsAria: (n) => `Best ${n} ${n === 1 ? "star" : "stars"}`,
+    starsAria: (n) => `${n} ${n === 1 ? "star" : "stars"}`,
     placingTool: (name) => `Placing ${name}`,
     placedToast: (desc, count) => `Placed ${desc} (${count} total).`,
     removedToast: (name, refund) => `Removed ${name}. Refunded ${refund} to budget.`,
@@ -1588,7 +1588,8 @@ const UI = {
 
     // Guide dynamic strings (Miki's warm coaching tone!)
     guideStep1: (total, toolName) => `1 / ${total} · Pick ${toolName}`,
-    guideStepFinal: (total) => `${total} / ${total} · Start Demolition`,
+    guideStepFinal: (total, isCut) =>
+      `${total} / ${total} · ${isCut ? "Check Remaining Supports, Then Demolish" : "Start Demolition"}`,
     guideStepAnchor: "2 / 4 · Pick a Ground Anchor",
     guideStepPlace: (step, total, isLink, isCut) =>
       `${step} / ${total} · ${isLink ? "Pick Target Beam" : isCut ? "Place on a Joint" : "Place on Site"}`,
