@@ -1447,6 +1447,13 @@ const UI = {
     ariaSetSpeed: "解体時の標準再生速度",
     ariaSetVfx: "演出の強さ",
     orientationHint: "横画面でのプレイをおすすめします",
+    fullscreenEnter: "全画面表示",
+    fullscreenExit: "全画面解除",
+    prefFullscreenTitle: "全画面表示",
+    prefFullscreenDesc: "ブラウザのバーを隠してゲーム画面を最大限に広げます",
+    prefFullscreenOn: "全画面にする",
+    prefFullscreenOff: "全画面を解除",
+    iosFullscreenDesc: "共有メニューから「ホーム画面に追加」して起動すると、ブラウザバーなしの全画面で遊べます",
   },
 
   en: {
@@ -1823,6 +1830,13 @@ const UI = {
     ariaSetSpeed: "Default Playback Speed",
     ariaSetVfx: "Visual Effects",
     orientationHint: "Landscape orientation is recommended",
+    fullscreenEnter: "Fullscreen",
+    fullscreenExit: "Exit Fullscreen",
+    prefFullscreenTitle: "Fullscreen Display",
+    prefFullscreenDesc: "Hide browser bars and expand the game stage to maximum size",
+    prefFullscreenOn: "Enter Fullscreen",
+    prefFullscreenOff: "Exit Fullscreen",
+    iosFullscreenDesc: "Use Safari's Share menu → 'Add to Home Screen' and launch from there for fullscreen without browser bars",
   },
 };
 
@@ -2204,6 +2218,7 @@ class GameI18n {
     setAttr("#floor-select", "aria-label", u.ariaFloorSelect);
     setAttr("#story-player", "aria-label", u.ariaStoryPlayer);
     setText("#orientation-hint", u.orientationHint);
+    window.__stageFullscreen?.sync?.();
   }
 }
 

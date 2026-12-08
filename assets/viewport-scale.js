@@ -100,22 +100,170 @@ function scheduleUpdate() {
   rafPending = requestAnimationFrame(updateStageScale);
 }
 
+const ICON_FS_ENTER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+const ICON_FS_EXIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+
+function getFullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+
+function isFullscreenActive() {
+  return Boolean(getFullscreenElement());
+}
+
+function isStandaloneApp() {
+  if (isFullscreenActive()) return false;
+  try {
+    return (
+      window.matchMedia?.("(display-mode: standalone)").matches ||
+      window.matchMedia?.("(display-mode: fullscreen)").matches ||
+      window.navigator.standalone === true
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isIOSDevice() {
+  const ua = navigator.userAgent || "";
+  return /iPhone|iPod/i.test(ua) || (/iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+}
+
+function isFullscreenSupported() {
+  if (isFullscreenActive()) return true;
+  if (isStandaloneApp()) return false;
+  const root = document.documentElement;
+  const enabled = Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const canRequest = Boolean(root && (root.requestFullscreen || root.webkitRequestFullscreen));
+  return enabled && canRequest;
+}
+
+async function enterFullscreen() {
+  if (!isFullscreenSupported()) return false;
+  const root = document.documentElement;
+  try {
+    if (root.requestFullscreen) {
+      try {
+        await root.requestFullscreen({ navigationUI: "hide" });
+      } catch {
+        await root.requestFullscreen();
+      }
+      return true;
+    }
+    if (root.webkitRequestFullscreen) {
+      root.webkitRequestFullscreen();
+      return true;
+    }
+  } catch {
+    // Gracefully keep current viewport mode if browser/iframe blocks fullscreen
+  }
+  return false;
+}
+
+async function exitFullscreen() {
+  if (!isFullscreenActive()) return false;
+  try {
+    if (document.exitFullscreen) {
+      await document.exitFullscreen();
+      return true;
+    }
+    if (document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+      return true;
+    }
+  } catch {
+    // Ignore exit errors
+  }
+  return false;
+}
+
+async function toggleFullscreen() {
+  const ok = isFullscreenActive() ? await exitFullscreen() : await enterFullscreen();
+  syncFullscreenUI();
+  scheduleUpdate();
+  return ok;
+}
+
+const fsListeners = new Set();
+
+function syncFullscreenUI() {
+  const supported = isFullscreenSupported();
+  const active = isFullscreenActive();
+  const i18n = window.__gameI18n;
+  const label = active
+    ? (i18n ? i18n.t("fullscreenExit") : "全画面解除")
+    : (i18n ? i18n.t("fullscreenEnter") : "全画面表示");
+
+  document.documentElement.dataset.fullscreen = active ? "true" : "false";
+
+  for (const btn of document.querySelectorAll("[data-fullscreen-toggle]")) {
+    btn.hidden = !supported;
+    if (!supported) continue;
+    btn.setAttribute("aria-pressed", String(active));
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+    btn.innerHTML = active ? ICON_FS_EXIT : ICON_FS_ENTER;
+  }
+
+  for (const fn of fsListeners) {
+    try {
+      fn({ supported, active, standalone: isStandaloneApp(), ios: isIOSDevice() });
+    } catch {
+      // ignore listener errors
+    }
+  }
+}
+
+window.__stageFullscreen = {
+  isSupported: isFullscreenSupported,
+  isActive: isFullscreenActive,
+  isStandalone: isStandaloneApp,
+  isIOS: isIOSDevice,
+  enter: enterFullscreen,
+  exit: exitFullscreen,
+  toggle: toggleFullscreen,
+  sync: syncFullscreenUI,
+  onChange(fn) {
+    fsListeners.add(fn);
+    return () => fsListeners.delete(fn);
+  },
+};
+
+function handleFullscreenChange() {
+  syncFullscreenUI();
+  scheduleUpdate();
+  setTimeout(scheduleUpdate, 120);
+  setTimeout(scheduleUpdate, 320);
+}
+
 function initStageScaling() {
   updateStageScale();
+  syncFullscreenUI();
+
+  for (const btn of document.querySelectorAll("[data-fullscreen-toggle]")) {
+    btn.addEventListener("click", () => {
+      toggleFullscreen();
+    });
+  }
+
   window.addEventListener("resize", scheduleUpdate, { passive: true });
   window.addEventListener("orientationchange", () => {
     scheduleUpdate();
     setTimeout(scheduleUpdate, 120);
     setTimeout(scheduleUpdate, 320);
   }, { passive: true });
-  document.addEventListener("fullscreenchange", scheduleUpdate, { passive: true });
+  document.addEventListener("fullscreenchange", handleFullscreenChange, { passive: true });
+  document.addEventListener("webkitfullscreenchange", handleFullscreenChange, { passive: true });
 
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", scheduleUpdate, { passive: true });
     window.visualViewport.addEventListener("scroll", scheduleUpdate, { passive: true });
   }
 
-  window.__gameI18n?.onChange(() => scheduleUpdate());
+  window.__gameI18n?.onChange(() => {
+    scheduleUpdate();
+    syncFullscreenUI();
+  });
 }
 
 if (document.readyState === "loading") {
@@ -123,3 +271,4 @@ if (document.readyState === "loading") {
 } else {
   initStageScaling();
 }
+

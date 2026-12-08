@@ -1927,6 +1927,13 @@ function mountAudioUI(engine, prefsStore) {
         </div>
       </div>
       ${renderSwitchRow("invertZoom", "ホイールズームを反転", "マウスホイール／トラックパッドの拡大縮小方向を逆にします", "prefZoomTitle", "prefZoomDesc")}
+      <div class="pref-row" id="pref-fullscreen-row" hidden>
+        <div class="pref-copy">
+          <span class="pref-title" data-i18n="prefFullscreenTitle">全画面表示</span>
+          <span class="pref-desc" id="pref-fullscreen-desc" data-i18n="prefFullscreenDesc">ブラウザのバーを隠してゲーム画面を最大限に広げます</span>
+        </div>
+        <button type="button" class="audio-mini-btn" id="settings-fullscreen-btn" aria-pressed="false" hidden></button>
+      </div>
     </div>
 
     <div class="audio-settings-tools">
@@ -1953,6 +1960,37 @@ function mountAudioUI(engine, prefsStore) {
   const vfxBtns = [...container.querySelectorAll("[data-pref-vfx]")];
   const switchBtns = [...container.querySelectorAll("[data-pref-switch]")];
   const resetSaveBtn = container.querySelector("#settings-reset-save");
+  const fsRow = container.querySelector("#pref-fullscreen-row");
+  const fsDesc = container.querySelector("#pref-fullscreen-desc");
+  const fsBtn = container.querySelector("#settings-fullscreen-btn");
+
+  function syncFullscreenSettingsRow() {
+    const fs = window.__stageFullscreen;
+    if (!fsRow || !fsDesc || !fsBtn || !fs) return;
+    const supported = fs.isSupported();
+    const active = fs.isActive();
+    const showIosGuide = !supported && !fs.isStandalone() && fs.isIOS();
+    fsRow.hidden = !supported && !showIosGuide;
+    if (supported) {
+      fsDesc.dataset.i18n = "prefFullscreenDesc";
+      fsDesc.textContent = window.__gameI18n ? t("prefFullscreenDesc") : "ブラウザのバーを隠してゲーム画面を最大限に広げます";
+      fsBtn.hidden = false;
+      fsBtn.setAttribute("aria-pressed", String(active));
+      fsBtn.textContent = active
+        ? (window.__gameI18n ? t("prefFullscreenOff") : "全画面を解除")
+        : (window.__gameI18n ? t("prefFullscreenOn") : "全画面にする");
+    } else if (showIosGuide) {
+      fsDesc.dataset.i18n = "iosFullscreenDesc";
+      fsDesc.textContent = window.__gameI18n ? t("iosFullscreenDesc") : "共有メニューから「ホーム画面に追加」して起動すると、ブラウザバーなしの全画面で遊べます";
+      fsBtn.hidden = true;
+    }
+  }
+
+  fsBtn?.addEventListener("click", () => {
+    engine.unlock();
+    window.__stageFullscreen?.toggle();
+  });
+  window.__stageFullscreen?.onChange(syncFullscreenSettingsRow);
 
   function syncSettingsLanguage() {
     if (!window.__gameI18n) return;
@@ -1964,6 +2002,7 @@ function mountAudioUI(engine, prefsStore) {
     for (const el of container.querySelectorAll("[data-i18n]")) {
       el.textContent = t(el.dataset.i18n);
     }
+    syncFullscreenSettingsRow();
     for (const el of container.querySelectorAll("[data-i18n-aria]")) {
       el.setAttribute("aria-label", t(el.dataset.i18nAria));
     }
@@ -2112,6 +2151,7 @@ function mountAudioUI(engine, prefsStore) {
       : (window.__gameI18n ? t("returnToTitle") : "タイトルへ戻る");
     syncAudioControls(engine.settings);
     syncPrefControls(prefsStore.get());
+    syncFullscreenSettingsRow();
     if (!dialog.open) {
       engine.playSE("uiOpen");
       dialog.showModal();
@@ -2127,6 +2167,7 @@ function mountAudioUI(engine, prefsStore) {
       closeBtn.textContent = window.__gameI18n ? t("returnToTitle") : "タイトルへ戻る";
       syncAudioControls(engine.settings);
       syncPrefControls(prefsStore.get());
+      syncFullscreenSettingsRow();
       engine.playSE("uiOpen");
     },
     true
