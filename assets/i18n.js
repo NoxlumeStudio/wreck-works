@@ -2218,6 +2218,16 @@ class GameI18n {
     setAttr("#floor-select", "aria-label", u.ariaFloorSelect);
     setAttr("#story-player", "aria-label", u.ariaStoryPlayer);
     setText("#orientation-hint", u.orientationHint);
+    const titleLangBtn = document.getElementById("title-lang-toggle");
+    if (titleLangBtn) {
+      for (const opt of titleLangBtn.querySelectorAll("[data-lang-opt]")) {
+        opt.dataset.active = String(opt.dataset.langOpt === this._lang);
+      }
+      titleLangBtn.setAttribute(
+        "aria-label",
+        this._lang === "ja" ? "言語切替（現在：日本語）" : "Switch Language (Current: English)"
+      );
+    }
     window.__stageFullscreen?.sync?.();
   }
 }
@@ -2225,8 +2235,20 @@ class GameI18n {
 const i18n = new GameI18n();
 window.__gameI18n = i18n;
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => i18n.applyStaticDOM());
-} else {
+function initTitleLangToggle() {
   i18n.applyStaticDOM();
+  const btn = document.getElementById("title-lang-toggle");
+  if (btn && !btn.dataset.bound) {
+    btn.dataset.bound = "true";
+    btn.addEventListener("click", () => {
+      window.__gameAudio?.unlock?.();
+      i18n.setLang(i18n.lang === "ja" ? "en" : "ja");
+    });
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initTitleLangToggle);
+} else {
+  initTitleLangToggle();
 }
