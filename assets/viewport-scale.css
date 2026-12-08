@@ -462,10 +462,16 @@ html:-webkit-full-screen {
   display: none !important;
 }
 
+.fullscreen-btn svg,
+.fullscreen-btn .fullscreen-btn-label {
+  pointer-events: none;
+}
+
 .fullscreen-btn svg {
   width: 15px;
   height: 15px;
   display: block;
+  flex-shrink: 0;
 }
 
 /* In-game dock icon button (sits cleanly beside #fit in .camera-controls) */
@@ -481,41 +487,105 @@ html:-webkit-full-screen {
   color: #ffe2b4;
 }
 
-/* Title screen subtle top-right corner controls (keeps title art untouched) */
+/* Title screen top-right display & language controls (clear of title logo and menus) */
 .title-top-controls {
   position: absolute;
-  top: 42px;
-  right: 48px;
+  top: 32px;
+  right: 44px;
   z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+#title-fullscreen-toggle {
+  width: auto;
+  min-width: 224px;
+  height: 58px;
+  padding: 0 20px;
+  gap: 10px;
+  border-radius: 12px;
+  border: 2px solid #ffd859e6;
+  background: #0a141be8;
+  color: #ffffff;
+  font: inherit;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  box-shadow: 0 5px 18px #00000073, inset 0 1px 0 #ffffff24;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.14s, border-color 0.14s, transform 0.12s;
+}
+
+#title-fullscreen-toggle:hover {
+  border-color: #ffe680;
+  background: #132530f5;
+  color: #ffffff;
+}
+
+#title-fullscreen-toggle:active {
+  transform: translateY(1px);
+}
+
+#title-fullscreen-toggle[aria-pressed="true"] {
+  border-color: #f7b35f;
+  background: #1b2c36f0;
+  color: #ffe4a3;
+}
+
+#title-fullscreen-toggle svg {
+  width: 24px;
+  height: 24px;
+  color: #ffd859;
+  stroke-width: 2.4;
+}
+
+#title-fullscreen-toggle[aria-pressed="true"] svg {
+  color: #f7b35f;
 }
 
 .title-lang-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 38px;
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid #8fa8ad77;
-  background: #142228cc;
+  justify-content: center;
+  gap: 8px;
+  min-width: 224px;
+  height: 54px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 2px solid #9eb8bdbf;
+  background: #0a141be6;
   color: #ffffff;
   font: inherit;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 800;
   line-height: 1;
   letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 2px 10px #00000055;
+  box-shadow: 0 5px 16px #0000006b, inset 0 1px 0 #ffffff1c;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.14s, border-color 0.14s, transform 0.12s;
+}
+
+.title-lang-btn span {
+  pointer-events: none;
 }
 
 .title-lang-btn:hover {
-  border-color: #f7b35fcc;
-  background: #1b2f38e6;
+  border-color: #ffd859cc;
+  background: #132530f2;
+}
+
+.title-lang-btn:active {
+  transform: translateY(1px);
 }
 
 .title-lang-btn [data-lang-opt] {
@@ -527,36 +597,9 @@ html:-webkit-full-screen {
 }
 
 .title-lang-sep {
-  color: #ffffff8c;
-  font-weight: 400;
+  color: #ffffff99;
+  font-weight: 600;
 }
 
-#title-fullscreen-toggle {
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border-radius: 8px;
-  border: 1px solid #8fa8ad77;
-  background: #142228cc;
-  color: #e6f0ec;
-  box-shadow: 0 2px 10px #00000055;
-}
-
-#title-fullscreen-toggle:hover {
-  border-color: #f7b35fcc;
-  background: #1b2f38e6;
-  color: #fff3da;
-}
-
-#title-fullscreen-toggle[aria-pressed="true"] {
-  border-color: #f7b35f;
-  background: #273c44eb;
-  color: #ffd89b;
-}
-
-#title-fullscreen-toggle svg {
-  width: 19px;
-  height: 19px;
-}
 
 

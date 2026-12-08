@@ -202,7 +202,17 @@ function syncFullscreenUI() {
     btn.setAttribute("aria-pressed", String(active));
     btn.setAttribute("aria-label", label);
     btn.title = label;
-    btn.innerHTML = active ? ICON_FS_EXIT : ICON_FS_ENTER;
+    const nextState = active ? "exit" : "enter";
+    if (btn.dataset.fsState !== nextState) {
+      btn.dataset.fsState = nextState;
+      const icon = active ? ICON_FS_EXIT : ICON_FS_ENTER;
+      if (btn.id === "title-fullscreen-toggle") {
+        const text = active ? "EXIT FULLSCREEN" : "FULLSCREEN";
+        btn.innerHTML = `${icon}<span class="fullscreen-btn-label">${text}</span>`;
+      } else {
+        btn.innerHTML = icon;
+      }
+    }
   }
 
   for (const fn of fsListeners) {

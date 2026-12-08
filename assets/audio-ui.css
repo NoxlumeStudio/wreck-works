@@ -113,6 +113,10 @@
   color: #9e3f23;
 }
 
+.audio-mute-btn svg {
+  pointer-events: none;
+}
+
 .audio-slider {
   -webkit-appearance: none;
   appearance: none;

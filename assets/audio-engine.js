@@ -622,6 +622,13 @@ class GameAudioEngine {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
+    if (ctx.state === "running") {
+      if (this.activeTrackName !== this.resolveDesiredTrack() || !this.schedulerId) {
+        this.syncBgm();
+      }
+      return;
+    }
+
     // Classic WebKit/iOS/iframe unlock: start a 1-sample silent buffer inside the user gesture
     try {
       const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
@@ -633,10 +640,7 @@ class GameAudioEngine {
       // ignore
     }
 
-    if (ctx.state === "running") {
-      this.syncBgm();
-      this.notifyUI();
-    } else if (ctx.state === "suspended") {
+    if (ctx.state === "suspended") {
       ctx.resume().then(() => {
         if (ctx.state === "running") {
           this.syncBgm();
@@ -2027,7 +2031,11 @@ function mountAudioUI(engine, prefsStore) {
         ? t("muteAria", ch, muted)
         : `${ch.toUpperCase()}を${muted ? "ミュート解除" : "ミュート"}`;
       muteBtn.setAttribute("aria-label", aria);
-      muteBtn.innerHTML = muted ? ICON_SPEAKER_OFF : ICON_SPEAKER_ON;
+      const iconState = muted ? "off" : "on";
+      if (muteBtn.dataset.iconState !== iconState) {
+        muteBtn.dataset.iconState = iconState;
+        muteBtn.innerHTML = muted ? ICON_SPEAKER_OFF : ICON_SPEAKER_ON;
+      }
       value.textContent = muted ? "MUTE" : `${val}%`;
     }
     if (trackNameEl) {
