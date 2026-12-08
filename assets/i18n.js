@@ -334,7 +334,7 @@ const TOOLS = {
       name: "ジャッキ",
       desc: "下から押して、バランスを崩す",
       hint: "地面の印を選び、次に真上の梁を選びます。",
-      use: "下からゆっくり持ち上げて、建物の傾きを変えます。",
+      use: "下から持ち上げて傾きを変えます。荷物の反対側を押して逃がす作戦にも使えます。",
     },
     pad: {
       name: "クッション材",
@@ -352,7 +352,7 @@ const TOOLS = {
       name: "精密型ダイナマイト",
       desc: "狭い範囲に作用を集中する",
       hint: "印に合わせ、水色の作用範囲を確認します。",
-      use: "密集したつながりを狙えます。範囲に入った保護対象には影響します。",
+      use: "狭い範囲に作用を集中し、保護対象のすぐ近くでも密集した接合部を狙えます。",
     },
   },
   en: {
@@ -378,7 +378,7 @@ const TOOLS = {
       name: "Jack",
       desc: "Push upward to tip the balance",
       hint: "Pick a ground point first, then pick the beam directly above it.",
-      use: "Slowly lifts from underneath to shift how the building tilts.",
+      use: "Lifts from underneath to shift the tilt—lifting the opposite bay can even steer cargo down gently.",
     },
     pad: {
       name: "Cushion",
@@ -396,7 +396,7 @@ const TOOLS = {
       name: "Precision TNT",
       desc: "Focus force into a tight radius",
       hint: "Hover a marker and check the cyan blast radius.",
-      use: "Targets tight joint clusters. Protected assets inside the radius still take damage.",
+      use: "Focuses force on tight joint clusters even near protected assets—just keep assets outside the cyan ring.",
     },
   },
 };
@@ -406,11 +406,11 @@ const QUICK_GUIDES = {
   ja: {
     cut: {
       place: (label) => `ミキ「まずは輪で光る${label}に置いてみて。」`,
-      run: "ゲンさん「切断機を1点置いたで！ ほかにも床を支える柱や接合部を見て、準備ができたら解体開始や！」",
+      run: "ゲンさん「切断機を1点置いたで！ ほかにどの柱や接合部を外したら建物全体が崩れ落ちるか予想して、準備ができたら解体開始や！」",
     },
     weight: {
       place: (label) => `ミキ「輪で光る${label}に置いてみて。下の支えに重さがかかるよ。」`,
-      run: "ゲンさん「重りで床に荷重をかけるで。ほかの道具も配置できたら解体開始や！」",
+      run: "ゲンさん「重りで床に荷重をかけるで！ 下の支えにどう力がかかるか予想して、切断機とも組み合わせたら解体開始や！」",
     },
     wire: {
       place: (label) => `ミキ「次は${label}を選ぼう。固定点の方へ引っ張るよ。」`,
@@ -422,7 +422,7 @@ const QUICK_GUIDES = {
     },
     jack: {
       place: (label) => `ミキ「次は真上の${label}を選ぼう。下から持ち上げるよ。」`,
-      run: "ゲンさん「持ち上がる側に注目や。ほかの配置も決まったら解体開始！」",
+      run: "ゲンさん「ジャッキで下から押し上げるで！ 持ち上げた側と反対側の傾き方や、積み荷の落ち先を予想して解体開始や！」",
     },
     blast: {
       place: () => "ミキ「オレンジの円が作用範囲。大型機械が円に入らない印を選んでね。」",
@@ -436,11 +436,11 @@ const QUICK_GUIDES = {
   en: {
     cut: {
       place: (label) => `Miki: "Try placing it on the glowing ring at ${label} first."`,
-      run: 'Gen-san: "That\'s one cutter set! Check which other columns and joints hold up the floors, then hit Demolish when you\'re ready!"',
+      run: 'Gen-san: "That\'s one cutter set! Picture how the frame will fold once the remaining supports let go, then hit Demolish when you\'re ready!"',
     },
     weight: {
       place: (label) => `Miki: "Place it on the glowing ring at ${label}. That'll load the supports underneath."`,
-      run: 'Gen-san: "Time to put some real weight on that floor! Finish placing your gear and hit Demolish!"',
+      run: 'Gen-san: "Time to put some real weight on that floor! Picture how the load pushes the supports below, pair it with cuts if needed, and hit Demolish!"',
     },
     wire: {
       place: (label) => `Miki: "Next, pick ${label}. It'll pull toward your ground anchor."`,
@@ -452,7 +452,7 @@ const QUICK_GUIDES = {
     },
     jack: {
       place: (label) => `Miki: "Now pick ${label} directly above it. That'll push it up from below."`,
-      run: 'Gen-san: "Watch which side lifts first! Once your setup looks good, hit Demolish!"',
+      run: 'Gen-san: "Watch how lifting one side tips the frame and shifts where the cargo lands! Ready up your setup and hit Demolish!"',
     },
     blast: {
       place: () => 'Miki: "The orange circle shows the blast radius. Pick a marker that keeps the heavy machinery outside it."',
@@ -477,9 +477,9 @@ const STAGES = {
       location: "難波・現場 01",
       brief: "古い木造の家を片づけてほしいんや。まずは切断機を使ってみてな。",
       hints: [
-        "切断機を選ぶと、切れる接合部が光ります。まずは地面とつながる1階の柱と、上の床を支える接合部を観察してみましょう。",
-        "現場の点線（解体基準）より上に残った建材や、地面とつながったままの柱は解体率に入りません。",
-        "目標に届かなかったら、結果の「解体率に入らなかった建材」をクリックすると、残った場所を現場上で確認できます。",
+        "切断機を選ぶと切れる接合部が光ります。1階の柱の根元と上階の梁のつながりを見て、どこを外せば全体が倒れるか予想してみましょう。",
+        "1階の根元を切っても、上部のつながりが残った骨組みは点線（解体基準）より上に立ち続けることがあります。",
+        "少ない手数で崩すと高評価（★3は道具4点まで・解体率98%以上）です。残った建材は結果の「解体率に入らなかった建材」から現場上で確認できます。",
       ],
       client: {
         name: "ご近所の依頼主",
@@ -496,8 +496,9 @@ const STAGES = {
       location: "難波・現場 02",
       brief: "出費はなるべく抑えてな。空き家の右と左、どっちの床に重さを載せる？",
       hints: [
-        "重りを載せた床は下の支えに力を伝えます。",
-        "片側の落ち方を変えると、その反対にも影響します。",
+        "重りを載せた床は下の支えに大きな力を伝えます。1階と2階、右と左のどちらに載せると大きく傾くか見比べてみましょう。",
+        "重りの負荷で柱の接合部が自重で外れると、切断機の数を減らせます。重りと切断機の組み合わせが節約のカギです。",
+        "★3（費用¥900以内・解体率98%以上）を狙うなら、すべての柱を切るより重りで残りの支えを折る作戦も試してみましょう。",
       ],
       client: {
         name: "ケチな大家",
@@ -609,8 +610,9 @@ const STAGES = {
       location: "難波・現場 08",
       brief: "奥の保管箱は持って帰るで。ジャッキで下から押すと、どない動くやろ？",
       hints: [
-        "ジャッキは地面から真上の低い梁を押します。",
-        "持ち上げる側を変えると、積み荷の落ち先も変わります。",
+        "ジャッキは地面の印から真上の1階梁を押し上げます。地面の印にカーソルを合わせると、どの梁を持ち上げるか確認できます。",
+        "保管箱の真下だけでなく、反対側の梁を持ち上げて建物を傾けることで、箱の落ち方をゆるやかに変えられます。",
+        "★3（保管箱無傷・¥1,150以内・95%以上）を狙うなら、ジャッキの傾きと最小限の切断を組み合わせてクッションなしで優しく降ろす手もあります。",
       ],
       client: {
         name: "倉庫の社長",
@@ -761,9 +763,9 @@ const STAGES = {
       location: "Namba · Site 01",
       brief: "I need this old wooden house cleared out, dear. Try starting with the cutter first.",
       hints: [
-        "Select the Cutter to highlight severable joints. Start by tracing the ground-floor columns and the joints holding up the upper floor.",
-        "Any beam left above the dashed clearance line—or any column still tied to the ground—won't count toward your Demolition Rate.",
-        "If you fall short, click any item under 'Uncounted Members' in the results to highlight where it stayed up on the site.",
+        "Select the Cutter to highlight severable joints. Trace the 1F column bases and upper beam joints to predict how the whole frame will fold.",
+        "Even after freeing the ground-floor bases, a rigid frame linked at the top can stay propped above the dashed clearance line.",
+        "Fewer cuts earn more stars (★3: ≤ 4 tools & ≥ 98%). If pieces remain standing, click them under 'Uncounted Members' to spot what held them up.",
       ],
       client: {
         name: "Neighborhood Client",
@@ -780,8 +782,9 @@ const STAGES = {
       location: "Namba · Site 02",
       brief: "Keep expenses to the bare minimum. Left floor or right floor—calculate carefully where to drop the weight.",
       hints: [
-        "A weighted floor transfers heavy load to the supports underneath it.",
-        "Changing how one side falls also affects the opposite side.",
+        "A Weight drives heavy load into the supports below—compare 1F vs. 2F and left vs. right to predict which side tips best.",
+        "When overloaded supports snap on their own, you need fewer Cutters—combining Weight and Cutter is the key to saving budget.",
+        "Aiming for ★3 (Cost ≤ ¥900 & ≥ 98%)? Test whether dropping a Weight to break a remaining support costs less than cutting every joint.",
       ],
       client: {
         name: "Frugal Landlord",
@@ -893,8 +896,9 @@ const STAGES = {
       location: "Namba · Site 08",
       brief: "That storage crate in the back is coming home with me. Let's see how she tips if you push up with a jack.",
       hints: [
-        "Jacks push upward on the lowest beam directly above a ground point.",
-        "Lifting from a different side changes where the cargo lands.",
+        "Jacks push upward on the 1F beam directly above a ground anchor—hover the ground markers to preview which beam each spot lifts.",
+        "You don't have to lift directly beneath the storage crate; lifting the opposite beam tips the frame and softens how the crate comes down.",
+        "Aiming for ★3 (Crate intact, ≤ ¥1,150, ≥ 95%)? Combining a Jack's tilt with selective cuts can land the crate unscratched without even needing a Cushion.",
       ],
       client: {
         name: "Flashy President",
@@ -1228,6 +1232,10 @@ const UI = {
     unlockedToast: (name, desc) => `${name}を解放。 ${desc}`,
     unlockedJoin: "。",
     inRadius: (label, names) => `${label}｜範囲内：${names.join("・")}`,
+    hoverFootTag: (label) => `${label}｜地面との支えを解除`,
+    hoverBurstCount: (label, n) => `${label}｜対象 ${n}接合部`,
+    hoverBurstWarn: (label, n, names) => `${label}｜対象 ${n}接合部・⚠ 範囲内：${names.join("・")}`,
+    hoverJackPreview: (label, beam) => `${label}｜真上の${beam}を押し上げ`,
     linkState: (anchor) => `1/2 固定点：${anchor}　2/2 接続先を選択`,
     equipAria: (desc, part) => `設置済み ${desc}${part ? `・${part}` : ""}`,
     wirePartLine: "本体",
@@ -1304,6 +1312,31 @@ const UI = {
     btnNext: "次の依頼",
     btnEnding: "エンディングへ",
     quoteWrap: (text) => `「${text}」`,
+    canvasAssetIntact: (name) => `✓ ${name} 無傷`,
+    canvasAssetOk: (name, d, tol) => `△ ${name} (${fmtDamageVal(d, tol)}/${tol})`,
+    canvasAssetOver: (name) => `✕ ${name} 損傷超過`,
+    canvasBurstJoints: (n) => `${n}接合部`,
+    outcomeHeadingClear: "作戦の決め手",
+    outcomeHeadingFail: "成否を分けた要因",
+    outcomePerfect: (saved) => `狙い通りの完全解体！ 予算を ${saved} 節約しました。`,
+    outcomeActions: (items) => `効いた操作：${items.join(" ／ ")}`,
+    outcomeActCut: (n) => `切断 ×${n}`,
+    outcomeActBreak: (n) => `連鎖破断 ×${n}`,
+    outcomeActWeight: "重りで荷重",
+    outcomeActWire: "ワイヤー牽引",
+    outcomeActJack: "ジャッキ押し上げ",
+    outcomeActPad: "クッション緩衝",
+    outcomeActBlast: "通常型爆破",
+    outcomeActPrecise: "精密型爆破",
+    outcomeAssetsSafe: (names) => `保護達成：${names.join("・")} 無傷`,
+    outcomeNextStar: (star, gaps) => `★${star}まであと：${gaps.join("・")}`,
+    gapCost: (diff) => `費用を ${diff} 抑える`,
+    gapRate: (diff) => `解体率 +${diff}%`,
+    gapTools: (diff) => `道具を ${diff}点 減らす`,
+    gapUndamaged: "保護対象をすべて無傷（0.0）にする",
+    outcomeFocusBtn: "現場で該当箇所を見る",
+    outcomeCauseHit: (time, text) => `${time} — ${text}`,
+    outcomeCauseRem: (name, reason) => `残った主要部材：${name}（${reason}）`,
 
     // Settings dialog (audio + gameplay + language)
     settingsSubtitle: "言語・サウンド・操作・表示の設定を変更できます（自動保存）",
@@ -1574,6 +1607,10 @@ const UI = {
     unlockedToast: (name, desc) => `Unlocked ${name} — ${desc}`,
     unlockedJoin: " / ",
     inRadius: (label, names) => `${label} | In range: ${names.join(", ")}`,
+    hoverFootTag: (label) => `${label} | Releases ground anchor`,
+    hoverBurstCount: (label, n) => `${label} | ${n} ${n === 1 ? "joint" : "joints"} in range`,
+    hoverBurstWarn: (label, n, names) => `${label} | ${n} ${n === 1 ? "joint" : "joints"} · ⚠ Hits: ${names.join(", ")}`,
+    hoverJackPreview: (label, beam) => `${label} | Lifts ${beam} above`,
     linkState: (anchor) => `1/2 Anchor: ${anchor} · 2/2 Select target`,
     equipAria: (desc, part) => `Placed ${desc}${part ? ` (${part})` : ""}`,
     wirePartLine: "cable",
@@ -1651,6 +1688,31 @@ const UI = {
     btnNext: "Next Site",
     btnEnding: "Watch Ending",
     quoteWrap: (text) => `"${text}"`,
+    canvasAssetIntact: (name) => `✓ ${name} Intact`,
+    canvasAssetOk: (name, d, tol) => `△ ${name} (${fmtDamageVal(d, tol)}/${tol})`,
+    canvasAssetOver: (name) => `✕ ${name} Over Limit`,
+    canvasBurstJoints: (n) => `${n} ${n === 1 ? "joint" : "joints"}`,
+    outcomeHeadingClear: "Plan Breakdown",
+    outcomeHeadingFail: "Decisive Factor",
+    outcomePerfect: (saved) => `Executed as planned! Saved ${saved} under budget.`,
+    outcomeActions: (items) => `Key actions: ${items.join(" · ")}`,
+    outcomeActCut: (n) => `Cuts ×${n}`,
+    outcomeActBreak: (n) => `Chain snaps ×${n}`,
+    outcomeActWeight: "Weight load",
+    outcomeActWire: "Wire pull",
+    outcomeActJack: "Jack lift",
+    outcomeActPad: "Cushion catch",
+    outcomeActBlast: "Dynamite",
+    outcomeActPrecise: "Precision TNT",
+    outcomeAssetsSafe: (names) => `Protected intact: ${names.join(", ")}`,
+    outcomeNextStar: (star, gaps) => `For ★${star}: ${gaps.join(" · ")}`,
+    gapCost: (diff) => `cut cost by ${diff}`,
+    gapRate: (diff) => `+${diff}% demolition rate`,
+    gapTools: (diff) => `use ${diff} fewer ${diff === 1 ? "tool" : "tools"}`,
+    gapUndamaged: "keep all protected assets intact (0.0 dmg)",
+    outcomeFocusBtn: "Spot on Site",
+    outcomeCauseHit: (time, text) => `${time} — ${text}`,
+    outcomeCauseRem: (name, reason) => `Key standing piece: ${name} (${reason})`,
 
     // Settings dialog (audio + gameplay + language)
     settingsSubtitle: "Adjust language, audio, controls, and visuals (auto-saved)",

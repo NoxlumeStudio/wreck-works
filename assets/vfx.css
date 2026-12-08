@@ -466,3 +466,68 @@ html[data-vfx="off"] .guide-focus:after {
 html[data-vfx="off"] * {
   scroll-behavior: auto;
 }
+
+/* --- Post-Demolition Outcome Breakdown (always visible regardless of VFX setting) --- */
+.result-outcome {
+  margin: 10px 0 12px;
+  padding: 9px 11px;
+  border-radius: 6px;
+  border: 1px solid #cdbca2;
+  background: #f6efe2;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #2b383d;
+}
+
+.result-outcome.is-clear {
+  border-left: 3.5px solid #2e7d5b;
+  background: #eef6f0;
+}
+
+.result-outcome.is-fail {
+  border-left: 3.5px solid #c25538;
+  background: #fbf0eb;
+}
+
+.result-outcome-title {
+  display: block;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  color: #4f5c60;
+  margin-bottom: 4px;
+}
+
+.result-outcome p {
+  margin: 2px 0;
+}
+
+.result-outcome .outcome-next-star {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed #c5bba9;
+  font-weight: 700;
+  color: #8f4d14;
+}
+
+.result-outcome .outcome-perfect {
+  font-weight: 700;
+  color: #1f5c45;
+}
+
+.result-outcome .outcome-focus-btn {
+  margin-top: 6px;
+  padding: 4px 10px;
+  border: 1px solid #b96244;
+  border-radius: 4px;
+  background: #fff8f4;
+  color: #8f3520;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.result-outcome .outcome-focus-btn:hover {
+  background: #fde8df;
+}
+
