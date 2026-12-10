@@ -1,0 +1,275 @@
+/* インチキ解体業者 / WRECK WORKS
+ * PWA Install Button, Safe Update Banner, Offline Toast,
+ * Smartphone PWA Portrait Guidance & Settings Backup UI
+ */
+
+/* Title screen "Install App" button (harmonized right below language toggle) */
+.title-install-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 224px;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 2px solid #79b8a8cc;
+  background: #0d1d24e6;
+  color: #e4f7f1;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 14px #00000066, inset 0 1px 0 #ffffff1c;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.14s, border-color 0.14s, transform 0.12s;
+}
+
+.title-install-btn[hidden] {
+  display: none !important;
+}
+
+.title-install-btn svg,
+.title-install-btn span {
+  pointer-events: none;
+}
+
+.title-install-btn svg {
+  width: 18px;
+  height: 18px;
+  color: #7ee3c7;
+  flex-shrink: 0;
+}
+
+.title-install-btn:hover {
+  border-color: #a3eed9;
+  background: #143038f2;
+  color: #ffffff;
+}
+
+.title-install-btn:active {
+  transform: translateY(1px);
+}
+
+/* Safe non-disruptive update banner (shown on Title Screen only) */
+.pwa-update-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 18px;
+  border-radius: 12px;
+  border: 2px solid #ffd859d9;
+  background: #0e1c24f2;
+  color: #fff6dc;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px #00000080;
+  white-space: nowrap;
+}
+
+.pwa-update-banner[hidden] {
+  display: none !important;
+}
+
+.pwa-update-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pwa-update-apply {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid #ffd859;
+  background: #f5b942;
+  color: #1c150e;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.pwa-update-apply:hover:not(:disabled) {
+  background: #ffd166;
+}
+
+.pwa-update-later {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid #7d969c88;
+  background: transparent;
+  color: #d6e4e2;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pwa-update-later:hover:not(:disabled) {
+  background: #ffffff18;
+}
+
+/* Subtle offline / update status toast inside stage */
+.pwa-status-toast {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  z-index: 24;
+  padding: 7px 13px;
+  border-radius: 9px;
+  border: 1px solid #f0b254aa;
+  background: #14222ae6;
+  color: #ffe8b8;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 4px 14px #00000066;
+  pointer-events: none;
+}
+
+.pwa-status-toast[hidden] {
+  display: none !important;
+}
+
+/* Smartphone PWA portrait orientation guidance overlay (outside scaled stage for crisp readability) */
+#pwa-portrait-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: #0b151beb;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #f4f7f6;
+}
+
+#pwa-portrait-overlay[hidden] {
+  display: none !important;
+}
+
+.pwa-portrait-card {
+  width: min(320px, 90vw);
+  padding: 26px 22px 20px;
+  border-radius: 16px;
+  border: 1.5px solid #ffd85999;
+  background: #13242ef5;
+  text-align: center;
+  box-shadow: 0 12px 32px #00000088;
+}
+
+.pwa-rotate-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  color: #ffd859;
+  animation: pwa-tilt 2.2s ease-in-out infinite;
+}
+
+@keyframes pwa-tilt {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  45%, 65% {
+    transform: rotate(-90deg);
+  }
+}
+
+.pwa-portrait-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #fff6dc;
+}
+
+.pwa-portrait-card p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #c5d6d4;
+}
+
+#pwa-rotate-dismiss {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #8ca5ab88;
+  background: #1d323e;
+  color: #e4efed;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Install instructions dialog (for iOS Safari & browsers without native prompt) */
+#pwa-install-dialog .pwa-install-desc {
+  margin: 8px 0 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #4b473e;
+}
+
+#pwa-install-steps {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #25292a;
+}
+
+#pwa-install-steps li {
+  margin-top: 6px;
+}
+
+.pwa-install-note {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #d7c7a9;
+  background: #f6efe0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #5c4b2e;
+}
+
+/* Settings Save Data Backup button group */
+.pwa-backup-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Touch optimization on demolition canvas */
+#scene {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#title-screen,
+.hud,
+.toolbox,
+.bottom-ui {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-rotate-icon {
+    animation: none;
+  }
+}
